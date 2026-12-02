@@ -72,7 +72,7 @@ export function Results({
 
       <div className="mt-4 border-2 border-ink bg-paper-2 shadow-print">
         <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
-          <span>Blind Reel / box office receipt</span>
+          <span>Blur / box office receipt</span>
           <span className="text-butter">
             {result.mode === "typing" ? "Typed" : "4 choices"} · {result.rounds} reels
           </span>

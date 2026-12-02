@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/Brand";
 import { Poster } from "@/components/Poster";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   BoltIcon,
   ClockIcon,
@@ -93,6 +94,7 @@ export default function Home() {
           >
             How it works
           </a>
+          <ThemeToggle />
         </div>
       </header>
 

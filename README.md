@@ -1,4 +1,4 @@
-# Blind Reel
+# Blur
 
 A fast, simple movie trivia game. Each round shows a blurred movie poster that sharpens as the clock runs down. Name the film before time expires — the faster the answer, the more points you score.
 

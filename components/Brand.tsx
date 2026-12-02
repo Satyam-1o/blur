@@ -22,14 +22,14 @@ export function Brand({
           size === "sm" ? "text-lg" : "text-[22px] sm:text-[25px]"
         }`}
       >
-        BLIND REEL<span className="text-flame">.</span>
+        BLUR<span className="text-flame">.</span>
       </span>
     </span>
   );
 
   if (!asLink) return mark;
   return (
-    <Link href="/" aria-label="Blind Reel home" className="inline-flex transition-opacity hover:opacity-80">
+    <Link href="/" aria-label="Blur home" className="inline-flex transition-opacity hover:opacity-80">
       {mark}
     </Link>
   );

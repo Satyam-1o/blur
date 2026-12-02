@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Brand } from "@/components/Brand";
 import { Poster } from "@/components/Poster";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Hud } from "@/components/game/Hud";
 import { TypingAnswer } from "@/components/game/TypingAnswer";
 import { ChoiceAnswer } from "@/components/game/ChoiceAnswer";
@@ -327,12 +328,15 @@ export default function Game() {
         <div className="paper-grain" aria-hidden />
         <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
           <Brand size="sm" />
-          <Link
-            href="/"
-            className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
-          >
-            Box office
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
+            >
+              Box office
+            </Link>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-4xl flex-1 px-5 pb-14">
           <Results
@@ -359,6 +363,7 @@ export default function Game() {
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-5">
         <Brand size="sm" />
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {rival && (
             <span className="hidden items-center gap-1.5 border-2 border-ink bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
               <UsersIcon className="h-3 w-3" />

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-paper: #f2ead9;
   --color-paper-2: #e9dfc9;
@@ -23,6 +25,32 @@
 
 :root {
   color-scheme: light;
+}
+
+/* Dark mode keeps the same print language, reversed onto black stock.
+   Accent colours lift so `text-paper` stays legible on them, and butter
+   darkens so the light `ink` text still reads on sticker surfaces. */
+html.dark {
+  color-scheme: dark;
+  --color-paper: #16120c;
+  --color-paper-2: #201c14;
+  --color-paper-3: #2c2618;
+  --color-ink: #f3ead7;
+  --color-ink-soft: #cdc2a6;
+  --color-muted: #9c8f73;
+  --color-line: #4b422f;
+  --color-flame: #ff7352;
+  --color-flame-deep: #ff9a80;
+  --color-cobalt: #93aefb;
+  --color-butter: #6d5013;
+  --color-good: #4bd68a;
+  --color-bad: #ff7c6b;
+  --color-screen: #0a0907;
+}
+
+html.dark .paper-grain {
+  opacity: 0.08;
+  mix-blend-mode: screen;
 }
 
 html {
