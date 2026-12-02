@@ -1,26 +1,197 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #f2ead9;
+  --color-paper-2: #e9dfc9;
+  --color-paper-3: #ddd0b4;
+  --color-ink: #1a1611;
+  --color-ink-soft: #4d4437;
+  --color-muted: #766a58;
+  --color-line: #c8b997;
+  --color-flame: #dc3b2b;
+  --color-flame-deep: #a72a1e;
+  --color-cobalt: #24448c;
+  --color-butter: #f2c94c;
+  --color-good: #1f7a4d;
+  --color-bad: #b3261e;
+  --color-screen: #12100d;
+
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-flame);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+
+/* A fine newsprint tooth over the whole page. */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.halftone {
+  background-image: radial-gradient(var(--color-ink) 0.65px, transparent 0.75px);
+  background-size: 5px 5px;
+}
+
+.halftone-soft {
+  background-image: radial-gradient(rgba(26, 22, 17, 0.35) 0.55px, transparent 0.65px);
+  background-size: 6px 6px;
+}
+
+.film-holes {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 10px,
+    var(--color-paper) 10px 20px
+  );
+}
+
+.shadow-print {
+  box-shadow: 7px 7px 0 0 var(--color-ink);
+}
+
+.shadow-print-sm {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.shadow-print-flame {
+  box-shadow: 7px 7px 0 0 var(--color-flame);
+}
+
+.btn-press {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.btn-press:hover {
+  transform: translate(-1px, -1px);
+}
+
+.btn-press:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.text-outline {
+  -webkit-text-stroke: 1.5px var(--color-ink);
+  color: transparent;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-10deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.97) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+
+@keyframes tick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-rise {
+  animation: rise 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-rise-2 {
+  animation: rise 620ms 110ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-rise-3 {
+  animation: rise 620ms 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-stamp {
+  animation: stamp-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-tick {
+  animation: tick 900ms steps(2, end) infinite;
+}
+
+.poster-loading {
+  background: linear-gradient(
+    100deg,
+    var(--color-paper-3) 20%,
+    var(--color-paper-2) 40%,
+    var(--color-paper-3) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
