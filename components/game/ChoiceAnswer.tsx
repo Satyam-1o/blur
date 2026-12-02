@@ -36,6 +36,7 @@ export function ChoiceAnswer({
           <button
             key={movie.id}
             type="button"
+            data-choice-id={movie.id}
             disabled={disabled}
             onClick={() => onPick(movie)}
             className={`btn-press flex items-center gap-2.5 border-2 px-3 py-3 text-left shadow-print-sm transition-colors disabled:cursor-default disabled:shadow-none ${tone}`}

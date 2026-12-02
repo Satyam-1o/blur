@@ -21,6 +21,7 @@ import { MOVIES } from "@/lib/movies";
 import { createDailyCode, createGameCode } from "@/lib/game";
 import { decodeGameCode, encodeGameCode, extractCode } from "@/lib/codec";
 import { saveName } from "@/lib/storage";
+import { saveIdentity } from "@/lib/live/identity";
 import { useStore } from "@/lib/useStore";
 import { ROUND_OPTIONS, type AnswerMode, type GameCode } from "@/lib/types";
 
@@ -37,6 +38,8 @@ export default function Home() {
   const [peek, setPeek] = useState(false);
   const [joinValue, setJoinValue] = useState("");
   const [joinError, setJoinError] = useState("");
+  const [creatingLive, setCreatingLive] = useState(false);
+  const [liveError, setLiveError] = useState("");
 
   const name = typedName ?? store.name;
   const recent = useMemo(() => store.history.slice(0, 5), [store.history]);
@@ -62,8 +65,43 @@ export default function Home() {
     launch(createDailyCode(MOVIES));
   }
 
+  async function startLive() {
+    if (creatingLive) return;
+    setLiveError("");
+    setCreatingLive(true);
+    persistName();
+    try {
+      const response = await fetch("/api/rooms", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, rounds, mode }),
+      });
+      const data = (await response.json()) as {
+        roomId?: string;
+        token?: string;
+        pid?: string;
+      };
+      if (data.roomId && data.token && data.pid) {
+        saveIdentity(data.roomId, { token: data.token, pid: data.pid });
+        router.push(`/live/?r=${data.roomId}`);
+      } else {
+        setLiveError("Could not open a live room. Try again.");
+      }
+    } catch {
+      setLiveError("Could not reach the projector. Try again.");
+    } finally {
+      setCreatingLive(false);
+    }
+  }
+
   function joinChallenge() {
     setJoinError("");
+    const liveCode = extractLiveCode(joinValue);
+    if (liveCode) {
+      persistName();
+      router.push(`/live/?r=${liveCode}`);
+      return;
+    }
     const decoded = decodeGameCode(extractCode(joinValue));
     if (!decoded) {
       setJoinError("That link didn't open. Paste the whole challenge link and try again.");
@@ -173,24 +211,41 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={startSolo}
-                  className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print"
+                  className="btn-press flex w-full items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print"
                 >
                   <PlayIcon className="h-5 w-5" />
                   Start the reel
                 </button>
-                <button
-                  type="button"
-                  onClick={startChallenge}
-                  title="Play first, then send your score link"
-                  className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-butter px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-ink shadow-print"
-                >
-                  <UsersIcon className="h-5 w-5" />
-                  Challenge a friend
-                </button>
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={startLive}
+                    disabled={creatingLive}
+                    title="Same poster, same clock, live head-to-head"
+                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-cobalt px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <BoltIcon className="h-4 w-4" />
+                    {creatingLive ? "Opening room…" : "Live match"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startChallenge}
+                    title="Play first, then send your score link"
+                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print"
+                  >
+                    <UsersIcon className="h-4 w-4" />
+                    Challenge a friend
+                  </button>
+                </div>
+                {liveError && (
+                  <p className="text-xs font-semibold text-bad" role="alert">
+                    {liveError}
+                  </p>
+                )}
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -213,7 +268,7 @@ export default function Home() {
                   className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft"
                 >
                   <LinkIcon className="h-3.5 w-3.5" />
-                  Got a challenge link?
+                  Got a challenge link or room code?
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -403,6 +458,25 @@ function paramFrom(input: string, key: string): string {
       return match[1];
     }
   }
+}
+
+/** Pull a live room code out of a pasted invite link or a bare code. */
+function extractLiveCode(input: string): string {
+  const value = input.trim();
+  if (!value) return "";
+
+  try {
+    const url = new URL(value.includes("://") ? value : `https://blur.local/${value}`);
+    const fromQuery = url.searchParams.get("r");
+    if (fromQuery && /^[A-Za-z0-9]{4,8}$/.test(fromQuery)) return fromQuery.toUpperCase();
+  } catch {
+    /* not a URL; fall through */
+  }
+
+  const queryMatch = value.match(/[?&]r=([A-Za-z0-9]{4,8})/);
+  if (queryMatch) return queryMatch[1].toUpperCase();
+
+  return /^[A-Za-z0-9]{4,8}$/.test(value) ? value.toUpperCase() : "";
 }
 
 function ChoiceButton({
