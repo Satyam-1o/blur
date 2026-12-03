@@ -121,14 +121,14 @@ export default function Home() {
         <Brand />
         <div className="flex items-center gap-3">
           {store.best > 0 && (
-            <div className="hidden items-center gap-2 border-2 border-ink bg-butter px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm sm:flex">
+            <div className="hidden items-center gap-2 border-2 border-edge bg-butter px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm sm:flex">
               <TrophyIcon className="h-3.5 w-3.5" />
               Best&nbsp;{store.best.toLocaleString()}
             </div>
           )}
           <a
             href="#how"
-            className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] underline decoration-ink/30 decoration-2 underline-offset-4 hover:text-flame hover:decoration-flame"
+            className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] underline decoration-edge/30 decoration-2 underline-offset-4 hover:text-flame hover:decoration-flame"
           >
             How it works
           </a>
@@ -139,7 +139,7 @@ export default function Home() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
         <section className="grid items-center gap-12 pt-3 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16 lg:pt-8">
           <div className="relative z-10">
-            <div className="animate-rise inline-flex -rotate-2 items-center gap-2 border-2 border-ink bg-butter px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
+            <div className="animate-rise inline-flex -rotate-2 items-center gap-2 border-2 border-edge bg-butter px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
               <SparkIcon className="h-3.5 w-3.5 text-flame" />
               Movie quiz · three skips · no mercy
             </div>
@@ -157,7 +157,7 @@ export default function Home() {
               drains — so the earlier you name the film, the more points you bank.
             </p>
 
-            <div className="animate-rise-3 mt-7 max-w-xl border-2 border-ink bg-paper-2 p-4 shadow-print sm:p-5">
+            <div className="animate-rise-3 mt-7 max-w-xl border-2 border-edge bg-paper-2 p-4 shadow-print sm:p-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <label htmlFor="player-name" className="block flex-1">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
@@ -171,7 +171,7 @@ export default function Home() {
                     maxLength={24}
                     placeholder="YOUR NAME"
                     autoComplete="nickname"
-                    className="mt-1 w-full border-b-2 border-ink bg-transparent pb-1 font-display text-2xl uppercase tracking-wide text-ink placeholder:text-ink/25 focus:border-flame focus:outline-none"
+                    className="mt-1 w-full border-b-2 border-edge bg-transparent pb-1 font-display text-2xl uppercase tracking-wide text-ink placeholder:text-ink/25 focus:border-flame focus:outline-none"
                   />
                 </label>
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
@@ -215,7 +215,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={startSolo}
-                  className="btn-press flex w-full items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print"
+                  className="btn-press flex w-full items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print"
                 >
                   <PlayIcon className="h-5 w-5" />
                   Start the reel
@@ -226,7 +226,7 @@ export default function Home() {
                     onClick={startLive}
                     disabled={creatingLive}
                     title="Same poster, same clock, live head-to-head"
-                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-cobalt px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print disabled:cursor-wait disabled:opacity-60"
+                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-cobalt px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print disabled:cursor-wait disabled:opacity-60"
                   >
                     <BoltIcon className="h-4 w-4" />
                     {creatingLive ? "Opening room…" : "Live match"}
@@ -235,7 +235,7 @@ export default function Home() {
                     type="button"
                     onClick={startChallenge}
                     title="Play first, then send your score link"
-                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print"
+                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print"
                   >
                     <UsersIcon className="h-4 w-4" />
                     Challenge a friend
@@ -262,7 +262,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="mt-4 border-t-2 border-dashed border-ink/30 pt-3">
+              <div className="mt-4 border-t-2 border-dashed border-edge/30 pt-3">
                 <label
                   htmlFor="join-code"
                   className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft"
@@ -282,12 +282,12 @@ export default function Home() {
                       if (event.key === "Enter") joinChallenge();
                     }}
                     placeholder="Paste it here"
-                    className="min-w-0 flex-1 border-2 border-ink bg-paper px-3 py-2 font-mono text-xs text-ink placeholder:font-sans placeholder:text-ink/40 focus:border-cobalt focus:outline-none"
+                    className="min-w-0 flex-1 border-2 border-edge bg-paper px-3 py-2 font-mono text-xs text-ink placeholder:font-sans placeholder:text-ink/40 focus:border-cobalt focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={joinChallenge}
-                    className="btn-press shrink-0 border-2 border-ink bg-ink px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-paper"
+                    className="btn-press shrink-0 border-2 border-edge bg-ink px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-paper"
                   >
                     Open
                   </button>
@@ -309,14 +309,14 @@ export default function Home() {
             />
             <div
               aria-hidden
-              className="absolute inset-2 -z-10 -translate-x-3 -translate-y-3 rotate-[-2.5deg] border-2 border-ink bg-butter"
+              className="absolute inset-2 -z-10 -translate-x-3 -translate-y-3 rotate-[-2.5deg] border-2 border-edge bg-butter"
             />
-            <div className="relative z-10 rotate-[1.2deg] border-[3px] border-ink bg-paper p-3 shadow-[10px_10px_0_0_var(--color-ink)]">
+            <div className="relative z-10 rotate-[1.2deg] border-[3px] border-edge bg-paper p-3 shadow-[10px_10px_0_0_var(--color-print-shadow)]">
               <div className="mb-2 flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-[0.16em]">
                 <span>Frame 001</span>
                 <span>?? / 250</span>
               </div>
-              <div className="relative aspect-[2/3] overflow-hidden border-2 border-ink bg-screen">
+              <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
                 <Poster
                   posterPath={HERO_MOVIE.poster_path}
                   title={HERO_MOVIE.title}
@@ -346,17 +346,17 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="absolute -right-2 top-16 z-20 rotate-6 border-2 border-ink bg-flame px-3 py-1.5 font-display text-xl text-paper shadow-print-sm">
+            <div className="absolute -right-2 top-16 z-20 rotate-6 border-2 border-edge bg-flame px-3 py-1.5 font-display text-xl text-paper shadow-print-sm">
               22 SEC
             </div>
-            <div className="absolute -left-3 bottom-24 z-20 -rotate-6 border-2 border-ink bg-paper px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm">
+            <div className="absolute -left-3 bottom-24 z-20 -rotate-6 border-2 border-edge bg-paper px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm">
               3 skips
             </div>
 
             <button
               type="button"
               onClick={() => setPeek((value) => !value)}
-              className="btn-press relative z-10 mx-auto mt-4 flex w-fit items-center gap-1.5 whitespace-nowrap border-2 border-ink bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
+              className="btn-press relative z-10 mx-auto mt-4 flex w-fit items-center gap-1.5 whitespace-nowrap border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
               aria-pressed={peek}
             >
               <EyeIcon className="h-3.5 w-3.5" />
@@ -367,7 +367,7 @@ export default function Home() {
 
         {/* Rules */}
         <section id="how" className="mt-20 scroll-mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-3">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-edge pb-3">
             <h2 className="font-display text-3xl uppercase tracking-[0.01em] sm:text-4xl">
               How the game works
             </h2>
@@ -375,7 +375,7 @@ export default function Home() {
               No app · no download · just posters
             </p>
           </div>
-          <div className="grid border-b-2 border-ink sm:grid-cols-3 sm:divide-x-2 sm:divide-ink">
+          <div className="grid border-b-2 border-edge sm:grid-cols-3 sm:divide-x-2 sm:divide-edge">
             <Rule
               number="01"
               icon={<EyeIcon className="h-4 w-4" />}
@@ -410,11 +410,11 @@ export default function Home() {
               <TrophyIcon className="h-3.5 w-3.5" />
               From your notebook
             </h2>
-            <ul className="border-2 border-ink bg-paper-2 shadow-print-sm">
+            <ul className="border-2 border-edge bg-paper-2 shadow-print-sm">
               {recent.map((entry, index) => (
                 <li
                   key={`${entry.date}-${index}`}
-                  className="flex items-center justify-between gap-3 border-b-2 border-dashed border-ink/25 px-3 py-2.5 text-sm last:border-b-0"
+                  className="flex items-center justify-between gap-3 border-b-2 border-dashed border-edge/25 px-3 py-2.5 text-sm last:border-b-0"
                 >
                   <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft">
                     {new Date(entry.date).toLocaleDateString(undefined, {
@@ -493,7 +493,7 @@ function ChoiceButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`border-2 border-ink px-2 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
+      className={`border-2 border-edge px-2 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
         active
           ? "bg-ink text-paper"
           : "bg-paper text-ink-soft hover:bg-butter hover:text-ink"
@@ -516,10 +516,10 @@ function Rule({
   text: string;
 }) {
   return (
-    <article className="relative border-b-2 border-ink px-1 py-5 last:border-b-0 sm:border-b-0 sm:px-5 sm:py-6 first:sm:pl-0 last:sm:pr-0">
+    <article className="relative border-b-2 border-edge px-1 py-5 last:border-b-0 sm:border-b-0 sm:px-5 sm:py-6 first:sm:pl-0 last:sm:pr-0">
       <div className="flex items-start justify-between">
         <span className="font-display text-5xl leading-none text-flame">{number}</span>
-        <span className="grid h-8 w-8 place-items-center border-2 border-ink bg-paper-2">
+        <span className="grid h-8 w-8 place-items-center border-2 border-edge bg-paper-2">
           {icon}
         </span>
       </div>

@@ -130,7 +130,7 @@ export default function LiveRoom() {
   if (!state) {
     return (
       <Centered>
-        <div className="border-2 border-ink bg-paper-2 px-5 py-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
+        <div className="border-2 border-edge bg-paper-2 px-5 py-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
           Connecting to room {roomId}…
         </div>
       </Centered>
@@ -205,7 +205,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function Notice({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
   return (
-    <div className="w-full max-w-md border-2 border-ink bg-paper-2 p-6 text-center shadow-print">
+    <div className="w-full max-w-md border-2 border-edge bg-paper-2 p-6 text-center shadow-print">
       <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-flame">
         {eyebrow}
       </div>
@@ -214,14 +214,14 @@ function Notice({ eyebrow, title, body }: { eyebrow: string; title: string; body
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Link
           href="/"
-          className="btn-press flex flex-1 items-center justify-center border-2 border-ink bg-butter px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm"
+          className="btn-press flex flex-1 items-center justify-center border-2 border-edge bg-butter px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm"
         >
           Box office
         </Link>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="btn-press flex flex-1 items-center justify-center border-2 border-ink bg-paper px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm hover:bg-paper-2"
+          className="btn-press flex flex-1 items-center justify-center border-2 border-edge bg-paper px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm hover:bg-paper-2"
         >
           Try again
         </button>

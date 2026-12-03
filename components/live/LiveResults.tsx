@@ -54,7 +54,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
           <Link
             href="/"
             onClick={onExit}
-            className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
+            className="border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
           >
             Box office
           </Link>
@@ -85,14 +85,14 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
             return (
               <article
                 key={player.pid}
-                className={`border-2 border-ink p-4 shadow-print-sm ${
+                className={`border-2 border-edge p-4 shadow-print-sm ${
                   mine ? "bg-butter" : "bg-paper"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`grid h-7 w-7 place-items-center border-2 border-ink font-mono text-xs font-bold ${
+                      className={`grid h-7 w-7 place-items-center border-2 border-edge font-mono text-xs font-bold ${
                         winner ? "bg-flame text-paper" : "bg-paper-2"
                       }`}
                     >
@@ -107,7 +107,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                     {player.score.toLocaleString()}
                   </div>
                 </div>
-                <div className="mt-3 flex items-center gap-3 border-t-2 border-dashed border-ink/25 pt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft">
+                <div className="mt-3 flex items-center gap-3 border-t-2 border-dashed border-edge/25 pt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft">
                   <span className="inline-flex items-center gap-1">
                     <CheckIcon className="h-3 w-3" /> {player.correct}/{state.rounds}
                   </span>
@@ -125,17 +125,17 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
 
         {rounds.length > 0 && (
           <section className="mt-7">
-            <div className="flex items-end justify-between border-b-2 border-ink pb-2">
+            <div className="flex items-end justify-between border-b-2 border-edge pb-2">
               <h2 className="font-display text-2xl uppercase tracking-[0.01em]">The reel, developed</h2>
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
                 {state.rounds} posters
               </span>
             </div>
 
-            <div className="mt-3 overflow-x-auto border-2 border-ink bg-paper shadow-print-sm">
+            <div className="mt-3 overflow-x-auto border-2 border-edge bg-paper shadow-print-sm">
               <table className="w-full min-w-[34rem] border-collapse text-left">
                 <thead>
-                  <tr className="border-b-2 border-ink bg-ink text-paper">
+                  <tr className="border-b-2 border-edge bg-ink text-paper">
                     <th className="px-2 py-2 font-mono text-[8px] font-bold uppercase tracking-[0.12em]">
                       Round
                     </th>
@@ -156,7 +156,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                   {rounds.map((round) => {
                     const movie = MOVIE_BY_ID.get(round.movieId);
                     return (
-                      <tr key={round.roundIndex} className="border-b-2 border-dashed border-ink/25 last:border-b-0">
+                      <tr key={round.roundIndex} className="border-b-2 border-dashed border-edge/25 last:border-b-0">
                         <td className="px-2 py-1.5 font-mono text-[10px] tabular-nums text-ink-soft">
                           {String(round.roundIndex + 1).padStart(2, "0")}
                         </td>
@@ -167,7 +167,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                                 src={posterUrl(movie.poster_path, "w342")}
                                 alt=""
                                 loading="lazy"
-                                className="h-12 w-8 shrink-0 border border-ink/30 object-cover"
+                                className="h-12 w-8 shrink-0 border border-edge/30 object-cover"
                               />
                             )}
                             <span className="min-w-0">
@@ -194,7 +194,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                           return (
                             <td key={player.pid} className="px-2 py-1.5 text-center">
                               <span
-                                className={`inline-grid h-5 w-5 place-items-center border border-ink font-mono text-[9px] font-bold ${
+                                className={`inline-grid h-5 w-5 place-items-center border border-edge font-mono text-[9px] font-bold ${
                                   MARK_STYLE[mark] ?? "bg-paper text-ink-soft"
                                 }`}
                                 title={entry ? `${entry.status} · +${entry.points}` : "no answer"}
@@ -225,20 +225,20 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
               type="button"
               onClick={onRematch}
               disabled={busy}
-              className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:opacity-50"
+              className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:opacity-50"
             >
               <ArrowRightIcon className="h-4 w-4" />
               Run it back
             </button>
           ) : (
-            <div className="flex flex-1 items-center justify-center border-2 border-dashed border-ink/40 px-4 py-3.5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">
+            <div className="flex flex-1 items-center justify-center border-2 border-dashed border-edge/40 px-4 py-3.5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">
               Waiting for {state.players.find((player) => player.isHost)?.name ?? "the host"} to run it back
             </div>
           )}
           <Link
             href="/"
             onClick={onExit}
-            className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-paper px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm hover:bg-paper-2"
+            className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-paper px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm hover:bg-paper-2"
           >
             <UsersIcon className="h-4 w-4" />
             New match

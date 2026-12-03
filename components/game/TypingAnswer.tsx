@@ -55,7 +55,7 @@ export function TypingAnswer({ disabled, attempts, wrongNonce, onGuess }: Typing
         Movie title
       </label>
 
-      <div className="border-2 border-ink bg-paper shadow-print-sm">
+      <div className="border-2 border-edge bg-paper shadow-print-sm">
         <div className="flex items-center gap-2 px-3 pt-2">
           <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink-soft">
             Title
@@ -84,7 +84,7 @@ export function TypingAnswer({ disabled, attempts, wrongNonce, onGuess }: Typing
         <button
           type="submit"
           disabled={disabled}
-          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:cursor-not-allowed disabled:opacity-40"
         >
           Lock it in
           <ArrowRightIcon className="h-4 w-4" />

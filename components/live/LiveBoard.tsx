@@ -67,7 +67,7 @@ export function LiveBoard({
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-5">
         <Brand size="sm" />
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 border-2 border-ink bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
+          <span className="hidden items-center gap-1.5 border-2 border-edge bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
             <UsersIcon className="h-3 w-3" />
             Live · {state.id}
           </span>
@@ -75,7 +75,7 @@ export function LiveBoard({
           <Link
             href="/"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 border-2 border-ink bg-paper px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper"
+            className="inline-flex items-center gap-1.5 border-2 border-edge bg-paper px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper"
           >
             <XIcon className="h-3 w-3" />
             Quit
@@ -104,12 +104,12 @@ export function LiveBoard({
               aria-hidden
               className="absolute inset-0 -z-10 translate-x-2 translate-y-2 bg-cobalt sm:translate-x-2.5 sm:translate-y-2.5"
             />
-            <div className="relative z-10 border-2 border-ink bg-paper p-1.5 shadow-print-sm sm:p-2">
+            <div className="relative z-10 border-2 border-edge bg-paper p-1.5 shadow-print-sm sm:p-2">
               <div className="mb-1.5 hidden items-center justify-between font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft sm:flex">
                 <span>Frame {String(state.roundIndex + 1).padStart(3, "0")}</span>
                 <span>{state.mode === "typing" ? "Type it" : "4 choices"}</span>
               </div>
-              <div className="relative aspect-[2/3] overflow-hidden border-2 border-ink bg-screen">
+              <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
                 {state.posterPath && (
                   <Poster
                     posterPath={state.posterPath}
@@ -151,7 +151,7 @@ export function LiveBoard({
                       : "Pick the film. Everyone sees the same options."}
                 </p>
               </div>
-              <span className="hidden shrink-0 border-2 border-ink bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
+              <span className="hidden shrink-0 border-2 border-edge bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
                 Round {state.roundIndex + 1}
               </span>
             </div>
@@ -159,7 +159,7 @@ export function LiveBoard({
             {phase === "reveal" ? (
               <RevealCard state={state} myPid={myPid} isLast={isLast} revealRemaining={revealRemaining} />
             ) : locked ? (
-              <div className="animate-rise border-2 border-ink bg-paper-2 p-5 shadow-print">
+              <div className="animate-rise border-2 border-edge bg-paper-2 p-5 shadow-print">
                 <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
                   {myAnswer ? STATUS_COPY[myAnswer.status] : "Locked in"}
                 </div>
@@ -174,7 +174,7 @@ export function LiveBoard({
                   {state.players.map((player) => (
                     <span
                       key={player.pid}
-                      className={`border-2 border-ink px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.08em] ${
+                      className={`border-2 border-edge px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.08em] ${
                         player.locked ? "bg-good text-paper" : "bg-paper"
                       }`}
                     >
@@ -207,12 +207,12 @@ export function LiveBoard({
             )}
 
             {phase === "round" && !locked && !timedOut && (
-              <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-ink/30 pt-3">
+              <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-edge/30 pt-3">
                 <button
                   type="button"
                   onClick={onSkip}
                   disabled={busy || (me?.skipsLeft ?? 0) <= 0}
-                  className="btn-press inline-flex items-center gap-2 border-2 border-ink bg-paper px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink"
+                  className="btn-press inline-flex items-center gap-2 border-2 border-edge bg-paper px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink"
                 >
                   <SkipIcon className="h-3.5 w-3.5" />
                   Burn a skip
@@ -222,7 +222,7 @@ export function LiveBoard({
                   {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
                     <span
                       key={index}
-                      className={`h-2.5 w-2.5 border-2 border-ink ${
+                      className={`h-2.5 w-2.5 border-2 border-edge ${
                         index < (me?.skipsLeft ?? 0) ? "bg-butter" : "bg-ink/15"
                       }`}
                     />
@@ -253,10 +253,10 @@ function RevealCard({
   const myAnswer = mine?.answers.find((entry) => entry.roundIndex === state.roundIndex) ?? null;
 
   return (
-    <div className="animate-rise border-2 border-ink bg-paper-2 p-4 shadow-print sm:p-5">
+    <div className="animate-rise border-2 border-edge bg-paper-2 p-4 shadow-print sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <span
-          className={`animate-stamp inline-flex origin-left items-center gap-2 border-2 border-ink px-3 py-1.5 font-display text-xl uppercase tracking-[0.03em] ${
+          className={`animate-stamp inline-flex origin-left items-center gap-2 border-2 border-edge px-3 py-1.5 font-display text-xl uppercase tracking-[0.03em] ${
             myAnswer?.status === "correct"
               ? "bg-good text-paper"
               : myAnswer?.status === "skipped"
@@ -280,7 +280,7 @@ function RevealCard({
         </div>
       </div>
 
-      <div className="mt-3 border-t-2 border-dashed border-ink/30 pt-3">
+      <div className="mt-3 border-t-2 border-dashed border-edge/30 pt-3">
         <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink-soft">
           The answer
         </div>
@@ -302,7 +302,7 @@ function RevealCard({
           return (
             <div
               key={player.pid}
-              className="flex items-center justify-between gap-2 border-2 border-ink/25 bg-paper px-2 py-1.5"
+              className="flex items-center justify-between gap-2 border-2 border-edge/25 bg-paper px-2 py-1.5"
             >
               <span className="truncate font-mono text-[10px] font-bold uppercase tracking-[0.06em]">
                 {player.name}

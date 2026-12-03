@@ -300,7 +300,7 @@ export default function Game() {
       <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 text-center">
         <div className="paper-grain" aria-hidden />
         <Brand />
-        <div className="mt-8 max-w-md border-2 border-ink bg-paper-2 p-6 shadow-print">
+        <div className="mt-8 max-w-md border-2 border-edge bg-paper-2 p-6 shadow-print">
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-flame">
             Reel not found
           </div>
@@ -313,7 +313,7 @@ export default function Game() {
           </p>
           <Link
             href="/"
-            className="btn-press mt-5 inline-flex items-center justify-center border-2 border-ink bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm"
+            className="btn-press mt-5 inline-flex items-center justify-center border-2 border-edge bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm"
           >
             Back to the box office
           </Link>
@@ -332,7 +332,7 @@ export default function Game() {
             <ThemeToggle />
             <Link
               href="/"
-              className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
+              className="border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
             >
               Box office
             </Link>
@@ -365,14 +365,14 @@ export default function Game() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {rival && (
-            <span className="hidden items-center gap-1.5 border-2 border-ink bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
+            <span className="hidden items-center gap-1.5 border-2 border-edge bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
               <UsersIcon className="h-3 w-3" />
               vs {rival.name}
             </span>
           )}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 border-2 border-ink bg-paper px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper"
+            className="inline-flex items-center gap-1.5 border-2 border-edge bg-paper px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper"
           >
             <XIcon className="h-3 w-3" />
             Quit
@@ -382,7 +382,7 @@ export default function Game() {
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-5">
         {rival && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 border-2 border-ink bg-butter px-3 py-2 shadow-print-sm">
+          <div className="mb-3 flex flex-wrap items-center gap-2 border-2 border-edge bg-butter px-3 py-2 shadow-print-sm">
             <UsersIcon className="h-4 w-4 shrink-0" />
             <p className="font-mono text-[10px] font-bold uppercase leading-relaxed tracking-[0.06em]">
               {rival.name} scored {rival.score.toLocaleString()} on this reel.
@@ -407,12 +407,12 @@ export default function Game() {
               aria-hidden
               className="absolute inset-0 -z-10 translate-x-2 translate-y-2 bg-cobalt sm:translate-x-2.5 sm:translate-y-2.5"
             />
-            <div className="relative z-10 border-2 border-ink bg-paper p-1.5 shadow-print-sm sm:p-2">
+            <div className="relative z-10 border-2 border-edge bg-paper p-1.5 shadow-print-sm sm:p-2">
               <div className="mb-1.5 hidden items-center justify-between font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft sm:flex">
                 <span>Frame {String(roundIndex + 1).padStart(3, "0")}</span>
                 <span>{game.mode === "typing" ? "Type it" : "4 choices"}</span>
               </div>
-              <div className="relative aspect-[2/3] overflow-hidden border-2 border-ink bg-screen">
+              <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
                 <Poster
                   posterPath={movie.poster_path}
                   title={movie.title}
@@ -468,7 +468,7 @@ export default function Game() {
                     : "Pick the film. The blur lifts as time runs out."}
                 </p>
               </div>
-              <span className="hidden shrink-0 border-2 border-ink bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
+              <span className="hidden shrink-0 border-2 border-edge bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
                 Round {roundIndex + 1}
               </span>
             </div>
@@ -482,7 +482,7 @@ export default function Game() {
                 <button
                   type="button"
                   onClick={handleFreeSkip}
-                  className="btn-press mt-3 border-2 border-ink bg-paper px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
+                  className="btn-press mt-3 border-2 border-edge bg-paper px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
                 >
                   Skip it — no token spent
                 </button>
@@ -520,12 +520,12 @@ export default function Game() {
             )}
 
             {phase === "playing" && !imageError && (
-              <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-ink/30 pt-3">
+              <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-edge/30 pt-3">
                 <button
                   type="button"
                   onClick={handleSkip}
                   disabled={skipsLeft <= 0}
-                  className="btn-press inline-flex items-center gap-2 border-2 border-ink bg-paper px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink"
+                  className="btn-press inline-flex items-center gap-2 border-2 border-edge bg-paper px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink"
                 >
                   <SkipIcon className="h-3.5 w-3.5" />
                   Burn a skip
@@ -535,7 +535,7 @@ export default function Game() {
                   {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
                     <span
                       key={index}
-                      className={`h-2.5 w-2.5 border-2 border-ink ${
+                      className={`h-2.5 w-2.5 border-2 border-edge ${
                         index < skipsLeft ? "bg-butter" : "bg-ink/15"
                       }`}
                     />

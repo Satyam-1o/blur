@@ -15,8 +15,8 @@ export function JoinPanel({ roomId, busy, error, onJoin }: JoinPanelProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="border-2 border-ink bg-paper-2 shadow-print">
-        <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
+      <div className="border-2 border-edge bg-paper-2 shadow-print">
+        <div className="flex items-center justify-between border-b-2 border-edge bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
           <span className="inline-flex items-center gap-1.5">
             <UsersIcon className="h-3.5 w-3.5" />
             Join live match
@@ -42,7 +42,7 @@ export function JoinPanel({ roomId, busy, error, onJoin }: JoinPanelProps) {
               autoFocus
               placeholder="YOUR NAME"
               autoComplete="nickname"
-              className="mt-1 w-full border-b-2 border-ink bg-transparent pb-1 font-display text-2xl uppercase tracking-wide text-ink placeholder:text-ink/25 focus:border-flame focus:outline-none"
+              className="mt-1 w-full border-b-2 border-edge bg-transparent pb-1 font-display text-2xl uppercase tracking-wide text-ink placeholder:text-ink/25 focus:border-flame focus:outline-none"
             />
           </label>
 
@@ -60,7 +60,7 @@ export function JoinPanel({ roomId, busy, error, onJoin }: JoinPanelProps) {
           <button
             type="submit"
             disabled={busy}
-            className="btn-press mt-5 flex w-full items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print disabled:opacity-50"
+            className="btn-press mt-5 flex w-full items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print disabled:opacity-50"
           >
             {busy ? "Opening the door…" : "Join the match"}
           </button>

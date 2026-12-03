@@ -3,20 +3,24 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-paper: #f2ead9;
-  --color-paper-2: #e9dfc9;
-  --color-paper-3: #ddd0b4;
-  --color-ink: #1a1611;
-  --color-ink-soft: #4d4437;
-  --color-muted: #766a58;
-  --color-line: #c8b997;
-  --color-flame: #dc3b2b;
-  --color-flame-deep: #a72a1e;
-  --color-cobalt: #24448c;
-  --color-butter: #f2c94c;
+  /* Warm cream stock and a single orange ink, lifted from the reference. */
+  --color-paper: #f7f2e8;
+  --color-paper-2: #fcf9f3;
+  --color-paper-3: #ece2d3;
+  --color-ink: #17130f;
+  --color-ink-soft: #6d675f;
+  --color-muted: #8b847a;
+  --color-line: #e2d8c9;
+  --color-edge: #17130f;
+  --color-flame: #c2410c;
+  --color-flame-deep: #9a3412;
+  --color-cobalt: #9a3412;
+  --color-butter: #f0e3cf;
   --color-good: #1f7a4d;
   --color-bad: #b3261e;
-  --color-screen: #12100d;
+  --color-screen: #0b0b0b;
+  --color-print-shadow: #17130f;
+  --halftone-dot: rgba(23, 19, 15, 0.35);
 
   --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -27,34 +31,37 @@
   color-scheme: light;
 }
 
-/* Dark mode keeps the same print language, reversed onto black stock.
-   Accent colours lift so `text-paper` stays legible on them, and butter
-   darkens so the light `ink` text still reads on sticker surfaces. */
+/* Dark mode is neutral black stock, not sepia: graphite surfaces, a thin
+   cool-grey edge, and the same orange ink as the reference. */
 html.dark {
   color-scheme: dark;
-  --color-paper: #16120c;
-  --color-paper-2: #201c14;
-  --color-paper-3: #2c2618;
-  --color-ink: #f3ead7;
-  --color-ink-soft: #cdc2a6;
-  --color-muted: #9c8f73;
-  --color-line: #4b422f;
-  --color-flame: #ff7352;
-  --color-flame-deep: #ff9a80;
-  --color-cobalt: #93aefb;
-  --color-butter: #6d5013;
-  --color-good: #4bd68a;
-  --color-bad: #ff7c6b;
-  --color-screen: #0a0907;
+  --color-paper: #0a0a0b;
+  --color-paper-2: #151517;
+  --color-paper-3: #1f1f22;
+  --color-ink: #f2f0eb;
+  --color-ink-soft: #a6a29b;
+  --color-muted: #7c7973;
+  --color-line: #26262a;
+  --color-edge: #2f2f35;
+  --color-flame: #ff6a00;
+  --color-flame-deep: #ff8a3d;
+  --color-cobalt: #ff7a1a;
+  --color-butter: #2a241c;
+  --color-good: #3ecf77;
+  --color-bad: #ff6b5a;
+  --color-screen: #050506;
+  --color-print-shadow: #000000;
+  --halftone-dot: rgba(242, 240, 235, 0.18);
 }
 
 html.dark .paper-grain {
-  opacity: 0.08;
+  opacity: 0.05;
   mix-blend-mode: screen;
 }
 
 html {
   background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -69,9 +76,24 @@ body {
   color: var(--color-paper);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-cobalt);
-  outline-offset: 3px;
+/* Kill the browser's blue focus ring on click. Keyboard users still get a
+   clear orange outline; utilities such as `focus:outline-none` win over this
+   because the rule lives in the base layer. */
+@layer base {
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-flame);
+    outline-offset: 3px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
 }
 
 /* A fine newsprint tooth over the whole page. */
@@ -91,7 +113,7 @@ body {
 }
 
 .halftone-soft {
-  background-image: radial-gradient(rgba(26, 22, 17, 0.35) 0.55px, transparent 0.65px);
+  background-image: radial-gradient(var(--halftone-dot) 0.55px, transparent 0.65px);
   background-size: 6px 6px;
 }
 
@@ -104,11 +126,21 @@ body {
 }
 
 .shadow-print {
-  box-shadow: 7px 7px 0 0 var(--color-ink);
+  box-shadow: 7px 7px 0 0 var(--color-print-shadow);
 }
 
 .shadow-print-sm {
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-print-shadow);
+}
+
+/* Hard ink offsets read as a drop shadow on cream, but on black stock they
+   just disappear. Soft depth keeps the dark cards lifted instead. */
+html.dark .shadow-print {
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+}
+
+html.dark .shadow-print-sm {
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.9);
 }
 
 .shadow-print-flame {

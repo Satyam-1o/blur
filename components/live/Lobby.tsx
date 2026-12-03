@@ -25,8 +25,8 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <div className="border-2 border-ink bg-paper-2 shadow-print">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-paper">
+      <div className="border-2 border-edge bg-paper-2 shadow-print">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-edge bg-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-paper">
           <span className="inline-flex items-center gap-2">
             <UsersIcon className="h-4 w-4" />
             Live match · lobby
@@ -46,7 +46,7 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
                 {state.id}
               </div>
             </div>
-            <span className="max-w-[13rem] rotate-[-2deg] border-2 border-ink bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase leading-relaxed tracking-[0.08em] shadow-print-sm">
+            <span className="max-w-[13rem] rotate-[-2deg] border-2 border-edge bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase leading-relaxed tracking-[0.08em] shadow-print-sm">
               Everyone plays the same poster at the same time
             </span>
           </div>
@@ -67,13 +67,13 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
             <Scoreboard players={state.players} myPid={myPid} phase="lobby" compact />
           </div>
 
-          <div className="mt-5 flex flex-col gap-2.5 border-t-2 border-dashed border-ink/30 pt-4 sm:flex-row">
+          <div className="mt-5 flex flex-col gap-2.5 border-t-2 border-dashed border-edge/30 pt-4 sm:flex-row">
             <button
               type="button"
               onClick={() => onReady(!me?.ready)}
               disabled={busy}
               aria-pressed={me?.ready ?? false}
-              className={`btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink px-5 py-3 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm disabled:opacity-50 ${
+              className={`btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge px-5 py-3 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm disabled:opacity-50 ${
                 me?.ready ? "bg-good text-paper" : "bg-paper text-ink hover:bg-butter"
               }`}
             >
@@ -86,13 +86,13 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
                 type="button"
                 onClick={onStart}
                 disabled={busy || !enough}
-                className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <PlayIcon className="h-4 w-4" />
                 Start the reel
               </button>
             ) : (
-              <div className="flex flex-1 items-center justify-center border-2 border-dashed border-ink/40 px-4 py-3 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">
+              <div className="flex flex-1 items-center justify-center border-2 border-dashed border-edge/40 px-4 py-3 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">
                 {waitingOn.length > 0
                   ? "Waiting for the host to start"
                   : "Waiting for the host to start"}

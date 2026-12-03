@@ -26,8 +26,8 @@ export function Hud({
   const seconds = Math.max(0, remainingMs / 1000);
 
   return (
-    <div className="border-2 border-ink bg-paper-2 shadow-print-sm">
-      <div className="grid grid-cols-4 divide-x-2 divide-ink">
+    <div className="border-2 border-edge bg-paper-2 shadow-print-sm">
+      <div className="grid grid-cols-4 divide-x-2 divide-edge">
         <div className="px-2.5 py-2 sm:px-3.5">
           <div className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft">
             Round
@@ -73,7 +73,7 @@ export function Hud({
               return (
                 <span
                   key={index}
-                  className={`h-3.5 w-3.5 border-2 border-ink ${
+                  className={`h-3.5 w-3.5 border-2 border-edge ${
                     spent ? "bg-ink/15" : "bg-butter"
                   }`}
                   title={spent ? "Used" : "Available"}
@@ -84,9 +84,9 @@ export function Hud({
         </div>
       </div>
 
-      <div className="flex items-stretch border-t-2 border-ink">
+      <div className="flex items-stretch border-t-2 border-edge">
         <div
-          className={`flex w-[82px] shrink-0 items-baseline justify-center gap-0.5 border-r-2 border-ink px-2 py-2 font-mono text-lg font-bold tabular-nums transition-colors sm:w-[94px] sm:text-xl ${
+          className={`flex w-[82px] shrink-0 items-baseline justify-center gap-0.5 border-r-2 border-edge px-2 py-2 font-mono text-lg font-bold tabular-nums transition-colors sm:w-[94px] sm:text-xl ${
             danger ? "animate-tick bg-flame text-paper" : "bg-ink text-butter"
           }`}
         >
@@ -95,7 +95,7 @@ export function Hud({
         </div>
         <div className="flex-1 bg-paper px-2.5 py-2.5">
           <div
-            className="relative h-2.5 w-full overflow-hidden border border-ink/40 bg-paper-3"
+            className="relative h-2.5 w-full overflow-hidden border border-edge/40 bg-paper-3"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={Math.round(timeLimitMs / 1000)}

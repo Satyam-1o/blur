@@ -49,7 +49,7 @@ export function CopyField({
       )}
       <div className="flex items-stretch gap-2">
         <div
-          className={`min-w-0 flex-1 border-2 border-ink bg-paper px-3 py-2.5 font-mono text-xs leading-relaxed text-ink ${
+          className={`min-w-0 flex-1 border-2 border-edge bg-paper px-3 py-2.5 font-mono text-xs leading-relaxed text-ink ${
             truncate ? "truncate" : "break-all"
           }`}
           title={value}
@@ -59,7 +59,7 @@ export function CopyField({
         <button
           type="button"
           onClick={copy}
-          className={`btn-press flex shrink-0 items-center gap-1.5 border-2 border-ink px-3 text-xs font-bold uppercase tracking-[0.08em] ${
+          className={`btn-press flex shrink-0 items-center gap-1.5 border-2 border-edge px-3 text-xs font-bold uppercase tracking-[0.08em] ${
             copied
               ? "bg-good text-paper"
               : "bg-butter text-ink shadow-print-sm hover:bg-flame hover:text-paper"

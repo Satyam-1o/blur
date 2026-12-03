@@ -63,15 +63,15 @@ export function Results({
           </h1>
         </div>
         {isNewBest && (
-          <div className="animate-stamp rotate-[-3deg] border-2 border-ink bg-butter px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm">
+          <div className="animate-stamp rotate-[-3deg] border-2 border-edge bg-butter px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm">
             <SparkIcon className="mr-1 inline h-3.5 w-3.5" />
             New personal best
           </div>
         )}
       </div>
 
-      <div className="mt-4 border-2 border-ink bg-paper-2 shadow-print">
-        <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
+      <div className="mt-4 border-2 border-edge bg-paper-2 shadow-print">
+        <div className="flex items-center justify-between border-b-2 border-edge bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
           <span>Blur / box office receipt</span>
           <span className="text-butter">
             {result.mode === "typing" ? "Typed" : "4 choices"} · {result.rounds} reels
@@ -110,8 +110,8 @@ export function Results({
       </div>
 
       {rival && (
-        <section className="mt-5 border-2 border-ink bg-paper shadow-print-sm">
-          <div className="flex items-center justify-between border-b-2 border-ink bg-cobalt px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
+        <section className="mt-5 border-2 border-edge bg-paper shadow-print-sm">
+          <div className="flex items-center justify-between border-b-2 border-edge bg-cobalt px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
             <span className="inline-flex items-center gap-1.5">
               <UsersIcon className="h-3.5 w-3.5" />
               Head to head
@@ -128,7 +128,7 @@ export function Results({
               you
             />
             <div className="grid place-items-center">
-              <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-flame font-display text-sm text-paper">
+              <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-edge bg-flame font-display text-sm text-paper">
                 VS
               </span>
             </div>
@@ -140,7 +140,7 @@ export function Results({
               highlight={winner === "rival"}
             />
           </div>
-          <div className="border-t-2 border-dashed border-ink/30 px-4 py-3 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
+          <div className="border-t-2 border-dashed border-edge/30 px-4 py-3 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
             {winner === "tie"
               ? "A dead heat. Run it back."
               : winner === "me"
@@ -151,7 +151,7 @@ export function Results({
       )}
 
       <section className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-ink pb-2">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-edge pb-2">
           <h2 className="font-display text-2xl uppercase tracking-[0.01em]">The reel, developed</h2>
           <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
             {result.marks.split("").join(" · ")}
@@ -167,10 +167,10 @@ export function Results({
               <article
                 key={`${entry.movieId}-${index}`}
                 className={`border-2 bg-paper ${
-                  correct ? "border-good" : skipped ? "border-ink/30" : "border-flame"
+                  correct ? "border-good" : skipped ? "border-edge/30" : "border-flame"
                 }`}
               >
-                <div className="relative aspect-[2/3] overflow-hidden border-b-2 border-ink/20 bg-screen">
+                <div className="relative aspect-[2/3] overflow-hidden border-b-2 border-edge/20 bg-screen">
                   <img
                     src={posterUrl(movie.poster_path, "w342")}
                     alt={`${movie.title} poster`}
@@ -180,7 +180,7 @@ export function Results({
                     }`}
                   />
                   <span
-                    className={`absolute right-1 top-1 grid h-5 w-5 place-items-center border border-ink text-paper ${
+                    className={`absolute right-1 top-1 grid h-5 w-5 place-items-center border border-edge text-paper ${
                       correct ? "bg-good" : skipped ? "bg-ink" : "bg-flame"
                     }`}
                   >
@@ -208,7 +208,7 @@ export function Results({
         </div>
       </section>
 
-      <section className="mt-6 border-2 border-ink bg-butter p-4 shadow-print sm:p-5">
+      <section className="mt-6 border-2 border-edge bg-butter p-4 shadow-print sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 font-display text-2xl uppercase leading-none">
@@ -235,20 +235,20 @@ export function Results({
         <button
           type="button"
           onClick={onPlayAgain}
-          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-flame px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm"
+          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm"
         >
           <ArrowRightIcon className="h-4 w-4" />
           Play another set
         </button>
         <Link
           href="/"
-          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-ink bg-paper px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm hover:bg-paper-2"
+          className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-paper px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm hover:bg-paper-2"
         >
           Back to the box office
         </Link>
       </div>
 
-      <div className="mt-8 flex items-center justify-between border-t-2 border-dashed border-ink/30 pt-4">
+      <div className="mt-8 flex items-center justify-between border-t-2 border-dashed border-edge/30 pt-4">
         <Brand asLink size="sm" />
         <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
           {result.rounds} reels · {result.correct} named
@@ -268,7 +268,7 @@ function Stat({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="border-2 border-ink bg-paper px-2.5 py-2">
+    <div className="border-2 border-edge bg-paper px-2.5 py-2">
       <div className="flex items-center gap-1 font-mono text-[8px] font-bold uppercase tracking-[0.1em] text-ink-soft">
         <span className="text-flame">{icon}</span>
         {label}
@@ -310,7 +310,7 @@ function DuelSide({
         {correct}/{rounds} correct
       </div>
       {highlight && (
-        <div className="mt-1.5 inline-block rotate-[-2deg] border border-ink bg-butter px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.1em]">
+        <div className="mt-1.5 inline-block rotate-[-2deg] border border-edge bg-butter px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.1em]">
           Winner
         </div>
       )}

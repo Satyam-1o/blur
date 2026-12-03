@@ -30,7 +30,7 @@ export function ChoiceAnswer({
           ? "border-good bg-good text-paper"
           : isWrongPick
             ? "border-bad bg-bad text-paper"
-            : "border-ink bg-paper text-ink hover:bg-butter";
+            : "border-edge bg-paper text-ink hover:bg-butter";
 
         return (
           <button
@@ -45,7 +45,7 @@ export function ChoiceAnswer({
               className={`grid h-7 w-7 shrink-0 place-items-center border-2 font-mono text-xs font-bold ${
                 isCorrect || isWrongPick
                   ? "border-paper/60 bg-paper/15 text-paper"
-                  : "border-ink bg-paper-2 text-ink"
+                  : "border-edge bg-paper-2 text-ink"
               }`}
             >
               {LETTERS[index]}

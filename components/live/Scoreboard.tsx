@@ -37,14 +37,14 @@ export function Scoreboard({ players, myPid, phase, compact = false }: Scoreboar
         return (
           <div
             key={player.pid}
-            className={`relative overflow-hidden border-2 border-ink px-3 py-2.5 shadow-print-sm ${
+            className={`relative overflow-hidden border-2 border-edge px-3 py-2.5 shadow-print-sm ${
               mine ? "bg-butter" : "bg-paper"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <span
-                  className={`grid h-6 w-6 shrink-0 place-items-center border-2 border-ink font-mono text-[10px] font-bold ${
+                  className={`grid h-6 w-6 shrink-0 place-items-center border-2 border-edge font-mono text-[10px] font-bold ${
                     index === 0 ? "bg-flame text-paper" : "bg-paper-2 text-ink"
                   }`}
                 >
@@ -79,7 +79,7 @@ export function Scoreboard({ players, myPid, phase, compact = false }: Scoreboar
             </div>
 
             {!compact && (
-              <div className="mt-2 flex items-center gap-3 border-t-2 border-dashed border-ink/20 pt-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-ink-soft">
+              <div className="mt-2 flex items-center gap-3 border-t-2 border-dashed border-edge/20 pt-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-ink-soft">
                 <span className="inline-flex items-center gap-1">
                   <CheckIcon className="h-3 w-3" />
                   {player.correct} named

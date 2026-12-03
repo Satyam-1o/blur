@@ -11,7 +11,7 @@ export function Brand({
   const mark = (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`grid -rotate-3 place-items-center border-2 border-ink bg-flame text-paper shadow-[3px_3px_0_0_var(--color-ink)] ${
+        className={`grid -rotate-3 place-items-center border-2 border-edge bg-flame text-paper shadow-[3px_3px_0_0_var(--color-print-shadow)] ${
           size === "sm" ? "h-8 w-8" : "h-10 w-10"
         }`}
       >

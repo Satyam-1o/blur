@@ -33,10 +33,10 @@ export function RevealPanel({ status, movie, points, guess, isLast, onNext }: Re
     );
 
   return (
-    <div className="animate-rise border-2 border-ink bg-paper-2 p-4 shadow-print sm:p-5">
+    <div className="animate-rise border-2 border-edge bg-paper-2 p-4 shadow-print sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <span
-          className={`animate-stamp inline-flex origin-left items-center gap-2 border-2 border-ink px-3 py-1.5 font-display text-xl uppercase tracking-[0.03em] ${
+          className={`animate-stamp inline-flex origin-left items-center gap-2 border-2 border-edge px-3 py-1.5 font-display text-xl uppercase tracking-[0.03em] ${
             good ? "bg-good text-paper" : status === "skipped" ? "bg-paper-3 text-ink" : "bg-flame text-paper"
           }`}
         >
@@ -57,7 +57,7 @@ export function RevealPanel({ status, movie, points, guess, isLast, onNext }: Re
         </div>
       </div>
 
-      <div className="mt-4 border-t-2 border-dashed border-ink/30 pt-3">
+      <div className="mt-4 border-t-2 border-dashed border-edge/30 pt-3">
         <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink-soft">
           The answer
         </div>
@@ -87,7 +87,7 @@ export function RevealPanel({ status, movie, points, guess, isLast, onNext }: Re
       <button
         type="button"
         onClick={onNext}
-        className="btn-press mt-4 flex w-full items-center justify-center gap-2 border-2 border-ink bg-butter px-4 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print-sm"
+        className="btn-press mt-4 flex w-full items-center justify-center gap-2 border-2 border-edge bg-butter px-4 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print-sm"
       >
         {isLast ? "See the scorecard" : "Next poster"}
         <ArrowRightIcon className="h-4 w-4" />
