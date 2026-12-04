@@ -8,7 +8,6 @@ import {
   rematch,
   setReady,
   startGame,
-  submitGuess,
   submitPick,
   submitSkip,
 } from "@/lib/server/roomStore";
@@ -54,8 +53,6 @@ export async function POST(request: NextRequest, { params }: RouteContextShape) 
       return respond(setReady(id, token, body.ready === true));
     case "start":
       return respond(startGame(id, token));
-    case "guess":
-      return respond(submitGuess(id, token, roundIndex, typeof body.guess === "string" ? body.guess : ""));
     case "pick":
       return respond(
         submitPick(id, token, roundIndex, typeof body.selectedId === "number" ? body.selectedId : -1),

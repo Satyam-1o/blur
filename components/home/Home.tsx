@@ -23,7 +23,7 @@ import { decodeGameCode, encodeGameCode, extractCode } from "@/lib/codec";
 import { saveName } from "@/lib/storage";
 import { saveIdentity } from "@/lib/live/identity";
 import { useStore } from "@/lib/useStore";
-import { ROUND_OPTIONS, type AnswerMode, type GameCode } from "@/lib/types";
+import { ROUND_OPTIONS, type GameCode } from "@/lib/types";
 
 const HERO_MOVIE =
   MOVIES.find((movie) => movie.title === "Spider-Man: Into the Spider-Verse") ??
@@ -33,7 +33,6 @@ export default function Home() {
   const router = useRouter();
   const store = useStore();
   const [typedName, setTypedName] = useState<string | null>(null);
-  const [mode, setMode] = useState<AnswerMode>("typing");
   const [rounds, setRounds] = useState<number>(10);
   const [peek, setPeek] = useState(false);
   const [joinValue, setJoinValue] = useState("");
@@ -54,11 +53,11 @@ export default function Home() {
   }
 
   function startSolo() {
-    launch(createGameCode(MOVIES, { rounds, mode }));
+    launch(createGameCode(MOVIES, { rounds }));
   }
 
   function startChallenge() {
-    launch(createGameCode(MOVIES, { rounds, mode }), "&x=1");
+    launch(createGameCode(MOVIES, { rounds }), "&x=1");
   }
 
   function startDaily() {
@@ -74,7 +73,7 @@ export default function Home() {
       const response = await fetch("/api/rooms", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, rounds, mode }),
+        body: JSON.stringify({ name, rounds }),
       });
       const data = (await response.json()) as {
         roomId?: string;
@@ -179,35 +178,20 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-                    Answer style
-                  </span>
-                  <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                    <ChoiceButton active={mode === "typing"} onClick={() => setMode("typing")}>
-                      Type it
+              <div className="mt-5">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
+                  Reel length
+                </span>
+                <div className="mt-1.5 grid max-w-xs grid-cols-3 gap-1.5">
+                  {ROUND_OPTIONS.map((option) => (
+                    <ChoiceButton
+                      key={option}
+                      active={rounds === option}
+                      onClick={() => setRounds(option)}
+                    >
+                      {option}
                     </ChoiceButton>
-                    <ChoiceButton active={mode === "choice"} onClick={() => setMode("choice")}>
-                      4 choices
-                    </ChoiceButton>
-                  </div>
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-                    Reel length
-                  </span>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                    {ROUND_OPTIONS.map((option) => (
-                      <ChoiceButton
-                        key={option}
-                        active={rounds === option}
-                        onClick={() => setRounds(option)}
-                      >
-                        {option}
-                      </ChoiceButton>
-                    ))}
-                  </div>
+                  ))}
                 </div>
               </div>
 
@@ -258,7 +242,7 @@ export default function Home() {
                   Play today&apos;s 10
                 </button>
                 <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft">
-                  {mode === "typing" ? "Typing pays more" : "Four choices, faster"} · {rounds} posters
+                  Four choices · {rounds} posters
                 </p>
               </div>
 
@@ -396,7 +380,7 @@ export default function Home() {
             />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
-            <span>Type the title — small typos are fine. Or switch to four choices.</span>
+            <span>Four choices per poster — pick the film before the clock runs out.</span>
             <span className="inline-flex items-center gap-1.5">
               <SkipIcon className="h-3.5 w-3.5" />
               3 skips per reel
@@ -423,8 +407,7 @@ export default function Home() {
                     })}
                   </span>
                   <span className="flex-1 text-xs text-ink-soft">
-                    {entry.correct}/{entry.total} correct ·{" "}
-                    {entry.mode === "typing" ? "typed" : "4 choices"}
+                    {entry.correct}/{entry.total} correct
                   </span>
                   <span className="font-mono text-sm font-bold text-flame">
                     {entry.score.toLocaleString()} pts

@@ -1,13 +1,13 @@
 # Blur
 
-A fast, simple movie trivia game. Each round shows a blurred movie poster that sharpens as the clock runs down. Name the film before time expires — the faster the answer, the more points you score.
+A fast, simple movie trivia game. Each round shows a blurred movie poster that sharpens as the clock runs down. Pick the film from four options before time expires — the faster the answer, the more points you score.
 
 ## Features
 
 - **Solo play** with 5, 10 or 15 rounds.
 - **Live matches** — create a room, share the link, and everyone plays the same poster on the same shared clock. Answers lock in live, each round reveals together, and the scoreboard updates as you go.
 - **Challenge links** that carry your exact poster reel and your score, so friends can play the same rounds later and get an automatic head-to-head.
-- **Typing or multiple choice** — typing pays more points.
+- **Multiple choice** — pick the right film from four options.
 - **Three skips** for the whole game; each skip breaks your streak.
 - **A shrinking clock** — every round is shorter than the last (22 seconds down to 8).
 - **Speed-based scoring** plus round multipliers and streak bonuses.

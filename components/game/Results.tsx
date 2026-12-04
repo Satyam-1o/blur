@@ -73,9 +73,7 @@ export function Results({
       <div className="mt-4 border-2 border-edge bg-paper-2 shadow-print">
         <div className="flex items-center justify-between border-b-2 border-edge bg-ink px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-paper">
           <span>Blur / box office receipt</span>
-          <span className="text-butter">
-            {result.mode === "typing" ? "Typed" : "4 choices"} · {result.rounds} reels
-          </span>
+          <span className="text-butter">{result.rounds} reels · 4 choices</span>
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-end sm:p-6">
           <div>

@@ -1,6 +1,5 @@
-import type { AnswerMode, GameCode, GameResult } from "./types";
+import type { GameCode, GameResult } from "./types";
 
-const MODES: AnswerMode[] = ["typing", "choice"];
 const MAX_CODE_LENGTH = 4000;
 const MAX_NAME = 24;
 
@@ -23,17 +22,15 @@ function fromBase64Url(code: string): string | null {
   }
 }
 
-function isMode(value: unknown): value is AnswerMode {
-  return typeof value === "string" && (MODES as string[]).includes(value);
-}
-
 function isInt(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 }
 
-export function gameHash(game: Pick<GameCode, "mode" | "rounds" | "ids">): string {
+export function gameHash(game: Pick<GameCode, "rounds" | "ids">): string {
   let h = 2166136261 >>> 0;
-  const source = `${game.mode}|${game.rounds}|${game.ids.join(",")}`;
+  // The literal prefix keeps hashes stable for challenge links made before
+  // the typing mode was removed.
+  const source = `choice|${game.rounds}|${game.ids.join(",")}`;
   for (let i = 0; i < source.length; i++) {
     h ^= source.charCodeAt(i);
     h = Math.imul(h, 16777619);
@@ -45,7 +42,6 @@ export function encodeGameCode(game: GameCode): string {
   return toBase64Url(
     JSON.stringify({
       v: 1,
-      m: game.mode,
       r: game.rounds,
       s: game.seed >>> 0,
       i: game.ids,
@@ -60,14 +56,13 @@ export function decodeGameCode(code: string): GameCode | null {
   try {
     const data = JSON.parse(json) as Record<string, unknown>;
     if (data.v !== 1) return null;
-    if (!isMode(data.m)) return null;
     if (!isInt(data.r, 1, 30)) return null;
     if (!isInt(data.s, 0, 0xffffffff)) return null;
     if (!Array.isArray(data.i) || data.i.length !== data.r) return null;
     const ids = data.i.filter((id): id is number => isInt(id, 1, 2_000_000_000));
     if (ids.length !== data.r) return null;
     if (new Set(ids).size !== ids.length) return null;
-    return { v: 1, mode: data.m, rounds: data.r, seed: data.s, ids };
+    return { v: 1, rounds: data.r, seed: data.s, ids };
   } catch {
     return null;
   }
@@ -77,7 +72,6 @@ export function encodeResult(result: GameResult): string {
   return toBase64Url(
     JSON.stringify({
       v: 1,
-      m: result.mode,
       r: result.rounds,
       h: result.hash,
       n: result.name.slice(0, MAX_NAME),
@@ -98,7 +92,6 @@ export function decodeResult(code: string): GameResult | null {
   try {
     const data = JSON.parse(json) as Record<string, unknown>;
     if (data.v !== 1) return null;
-    if (!isMode(data.m)) return null;
     if (!isInt(data.r, 1, 30)) return null;
     if (typeof data.h !== "string" || data.h.length > 16) return null;
     if (typeof data.n !== "string") return null;
@@ -113,7 +106,6 @@ export function decodeResult(code: string): GameResult | null {
       v: 1,
       hash: data.h,
       name: data.n.slice(0, MAX_NAME),
-      mode: data.m,
       rounds: data.r,
       score: data.sc,
       correct: data.co,

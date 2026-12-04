@@ -9,6 +9,6 @@ export async function POST(request: NextRequest) {
     body = {};
   }
 
-  const result = createRoom({ name: body.name, rounds: body.rounds, mode: body.mode });
+  const result = createRoom({ name: body.name, rounds: body.rounds });
   return Response.json(result);
 }

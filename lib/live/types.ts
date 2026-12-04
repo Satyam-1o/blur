@@ -1,4 +1,4 @@
-import type { AnswerMode, RoundStatus } from "@/lib/types";
+import type { RoundStatus } from "@/lib/types";
 
 /**
  * Wire format for a live match. The server is the only source of truth:
@@ -14,7 +14,6 @@ export interface LiveAnswer {
   movieId: number;
   status: RoundStatus;
   points: number;
-  msUsed: number;
   guess?: string;
 }
 
@@ -50,7 +49,6 @@ export interface LiveState {
   /** Monotonic revision; clients ignore anything older than what they hold. */
   rev: number;
   phase: LivePhase;
-  mode: AnswerMode;
   rounds: number;
   roundIndex: number;
   hostPid: string;
@@ -64,7 +62,7 @@ export interface LiveState {
   posterPath: string | null;
   /** Current film, title included; null until the round is revealed. */
   answer: LiveMovie | null;
-  /** Movie ids for the multiple-choice options; choice mode, current round only. */
+  /** Movie ids for the multiple-choice options; current round only. */
   choices: number[] | null;
   players: LivePlayer[];
 }

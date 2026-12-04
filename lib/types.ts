@@ -1,5 +1,3 @@
-export type AnswerMode = "typing" | "choice";
-
 export interface Movie {
   id: number;
   title: string;
@@ -13,7 +11,6 @@ export interface Movie {
 
 export interface GameSettings {
   rounds: number;
-  mode: AnswerMode;
 }
 
 export interface GameCode extends GameSettings {
@@ -30,8 +27,6 @@ export interface RoundResult {
   movieId: number;
   status: RoundStatus;
   points: number;
-  msUsed: number;
-  attempts: number;
   guess?: string;
 }
 
@@ -39,7 +34,6 @@ export interface GameResult {
   v: 1;
   hash: string;
   name: string;
-  mode: AnswerMode;
   rounds: number;
   score: number;
   correct: number;

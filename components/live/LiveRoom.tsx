@@ -174,10 +174,6 @@ export default function LiveRoom() {
       busy={busy}
       error={error}
       onExit={sendLeave}
-      onGuess={async (guess) => {
-        const result = await run({ action: "guess", roundIndex: state.roundIndex, guess });
-        return result.correct === true;
-      }}
       onPick={(movie) => {
         void run({ action: "pick", roundIndex: state.roundIndex, selectedId: movie.id });
       }}

@@ -1,5 +1,3 @@
-import type { AnswerMode } from "./types";
-
 const KEY = "reelguess.v1";
 
 export interface HistoryEntry {
@@ -7,7 +5,6 @@ export interface HistoryEntry {
   score: number;
   correct: number;
   total: number;
-  mode: AnswerMode;
   rounds: number;
 }
 

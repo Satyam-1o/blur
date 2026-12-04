@@ -7,7 +7,6 @@ import { Brand } from "@/components/Brand";
 import { Poster } from "@/components/Poster";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Hud } from "@/components/game/Hud";
-import { TypingAnswer } from "@/components/game/TypingAnswer";
 import { ChoiceAnswer } from "@/components/game/ChoiceAnswer";
 import { RevealPanel } from "@/components/game/RevealPanel";
 import { Results } from "@/components/game/Results";
@@ -21,7 +20,6 @@ import {
   scoreGuess,
   statusToMark,
 } from "@/lib/game";
-import { isCorrectGuess } from "@/lib/match";
 import {
   decodeGameCode,
   decodeResult,
@@ -40,7 +38,6 @@ interface RevealInfo {
   points: number;
   movie: Movie;
   guess?: string;
-  selectedId: number | null;
 }
 
 export default function Game() {
@@ -77,8 +74,6 @@ export default function Game() {
   const [streak, setStreak] = useState(0);
   const [skipsLeft, setSkipsLeft] = useState(TOTAL_SKIPS);
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [wrongNonce, setWrongNonce] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [imageReady, setImageReady] = useState(false);
   const [result, setResult] = useState<GameResult | null>(null);
@@ -99,7 +94,7 @@ export default function Game() {
     (
       status: RoundStatus,
       remainingMs: number,
-      extra?: { guess?: string; selectedId?: number; attempts?: number },
+      extra?: { guess?: string },
     ) => {
       if (!game || !movie) return;
       if (resolvedRef.current === roundIndex) return;
@@ -110,7 +105,6 @@ export default function Game() {
       let nextStreak = 0;
       if (status === "correct") {
         points = scoreGuess({
-          mode: game.mode,
           roundIndex,
           remainingMs: Math.max(0, remainingMs),
           timeLimitMs: limit,
@@ -123,8 +117,6 @@ export default function Game() {
         movieId: movie.id,
         status,
         points,
-        msUsed: Math.max(0, Math.min(limit, limit - remainingMs)),
-        attempts: extra?.attempts ?? 1,
         guess: extra?.guess,
       };
 
@@ -141,7 +133,6 @@ export default function Game() {
         points,
         movie,
         guess: extra?.guess,
-        selectedId: extra?.selectedId ?? null,
       });
       setPhase("reveal");
     },
@@ -171,22 +162,12 @@ export default function Game() {
     image.src = posterUrl(next.poster_path, "w500");
   }, [movies, roundIndex]);
 
-  function handleGuess(guess: string) {
-    if (phase !== "playing" || !movie) return;
-    if (isCorrectGuess(guess, movie.title)) {
-      resolveRound("correct", remaining, { guess, attempts: attempts + 1 });
-    } else {
-      setAttempts((value) => value + 1);
-      setWrongNonce((value) => value + 1);
-    }
-  }
-
   function handlePick(picked: Movie) {
     if (phase !== "playing" || !movie) return;
     if (picked.id === movie.id) {
-      resolveRound("correct", remaining, { guess: picked.title, selectedId: picked.id });
+      resolveRound("correct", remaining, { guess: picked.title });
     } else {
-      resolveRound("wrong", remaining, { selectedId: picked.id, guess: picked.title });
+      resolveRound("wrong", remaining, { guess: picked.title });
     }
   }
 
@@ -209,7 +190,6 @@ export default function Game() {
       v: 1,
       hash: gameHash(game),
       name: (stored.name || "Player").slice(0, 24),
-      mode: game.mode,
       rounds: game.rounds,
       score: scoreRef.current,
       correct: finalResults.filter((entry) => entry.status === "correct").length,
@@ -227,7 +207,6 @@ export default function Game() {
         score: final.score,
         correct: final.correct,
         total: final.rounds,
-        mode: final.mode,
         rounds: final.rounds,
       });
     }
@@ -249,8 +228,6 @@ export default function Game() {
     setRoundIndex((value) => value + 1);
     setPhase("playing");
     setReveal(null);
-    setAttempts(0);
-    setWrongNonce(0);
     setImageError(false);
     setImageReady(false);
   }
@@ -269,7 +246,7 @@ export default function Game() {
 
   function playAgain() {
     if (!game) return;
-    const next = createGameCode(MOVIES, { rounds: game.rounds, mode: game.mode });
+    const next = createGameCode(MOVIES, { rounds: game.rounds });
 
     resultsRef.current = [];
     scoreRef.current = 0;
@@ -284,8 +261,6 @@ export default function Game() {
     setSkipsLeft(TOTAL_SKIPS);
     setReveal(null);
     setPhase("playing");
-    setAttempts(0);
-    setWrongNonce(0);
     setImageError(false);
     setImageReady(false);
     setResult(null);
@@ -410,7 +385,7 @@ export default function Game() {
             <div className="relative z-10 border-2 border-edge bg-paper p-1.5 shadow-print-sm sm:p-2">
               <div className="mb-1.5 hidden items-center justify-between font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft sm:flex">
                 <span>Frame {String(roundIndex + 1).padStart(3, "0")}</span>
-                <span>{game.mode === "typing" ? "Type it" : "4 choices"}</span>
+                <span>4 choices</span>
               </div>
               <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
                 <Poster
@@ -463,9 +438,7 @@ export default function Game() {
                   Which film?
                 </h1>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                  {game.mode === "typing"
-                    ? "Type the title. Typos are fine. The blur lifts as time runs out."
-                    : "Pick the film. The blur lifts as time runs out."}
+                  Pick the film. The blur lifts as time runs out.
                 </p>
               </div>
               <span className="hidden shrink-0 border-2 border-edge bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
@@ -488,24 +461,12 @@ export default function Game() {
                 </button>
               </div>
             ) : phase === "playing" ? (
-              game.mode === "typing" ? (
-                <TypingAnswer
-                  key={roundIndex}
-                  disabled={phase !== "playing"}
-                  attempts={attempts}
-                  wrongNonce={wrongNonce}
-                  onGuess={handleGuess}
-                />
-              ) : (
-                <ChoiceAnswer
-                  key={roundIndex}
-                  choices={choices}
-                  disabled={phase !== "playing"}
-                  selectedId={null}
-                  correctId={null}
-                  onPick={handlePick}
-                />
-              )
+              <ChoiceAnswer
+                key={roundIndex}
+                choices={choices}
+                disabled={phase !== "playing"}
+                onPick={handlePick}
+              />
             ) : (
               reveal && (
                 <RevealPanel

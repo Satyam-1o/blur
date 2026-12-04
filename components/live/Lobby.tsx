@@ -31,9 +31,7 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
             <UsersIcon className="h-4 w-4" />
             Live match · lobby
           </span>
-          <span>
-            {state.mode === "typing" ? "Typed" : "4 choices"} · {state.rounds} reels
-          </span>
+          <span>{state.rounds} reels · 4 choices</span>
         </div>
 
         <div className="p-5 sm:p-6">

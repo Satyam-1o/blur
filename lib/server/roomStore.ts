@@ -7,8 +7,7 @@ import {
   scoreGuess,
   statusToMark,
 } from "@/lib/game";
-import { isCorrectGuess } from "@/lib/match";
-import type { AnswerMode, GameCode, RoundStatus } from "@/lib/types";
+import type { GameCode, RoundStatus } from "@/lib/types";
 import {
   LIVE_MAX_PLAYERS,
   LIVE_REVEAL_MS,
@@ -204,7 +203,6 @@ function toPublicState(room: Room, now: number): LiveState {
     id: room.id,
     rev: room.rev,
     phase: room.phase,
-    mode: room.code.mode,
     rounds: room.code.rounds,
     roundIndex: room.roundIndex,
     hostPid: room.hostPid,
@@ -218,7 +216,7 @@ function toPublicState(room: Room, now: number): LiveState {
         ? { id: movie.id, title: movie.title, year: movie.year, genres: movie.genres }
         : null,
     choices:
-      room.phase === "round" && room.code.mode === "choice" && movie
+      room.phase === "round" && movie
         ? buildChoices(movie, MOVIES, room.code.seed).map((choice) => choice.id)
         : null,
     players,
@@ -237,14 +235,13 @@ function emit(room: Room) {
 function recordAnswer(
   room: Room,
   player: InternalPlayer,
-  input: { status: RoundStatus; points: number; msUsed: number; guess?: string },
+  input: { status: RoundStatus; points: number; guess?: string },
 ) {
   player.answers.push({
     roundIndex: room.roundIndex,
     movieId: room.code.ids[room.roundIndex],
     status: input.status,
     points: input.points,
-    msUsed: Math.max(0, Math.round(input.msUsed)),
     guess: input.guess,
   });
 
@@ -281,11 +278,10 @@ function everyoneAnswered(room: Room): boolean {
 /** Move a room through its timed transitions. Returns true when it changed. */
 function advanceRoom(room: Room, now: number): boolean {
   if (room.phase === "round" && now >= room.roundEndsAt) {
-    const limit = roundTimeMs(room.roundIndex);
     for (const pid of room.order) {
       const player = room.players.get(pid);
       if (player && !answerFor(player, room.roundIndex)) {
-        recordAnswer(room, player, { status: "timeout", points: 0, msUsed: limit });
+        recordAnswer(room, player, { status: "timeout", points: 0 });
       }
     }
     enterReveal(room, now);
@@ -355,10 +351,9 @@ function nowState(room: Room): ActionResult {
   return { ok: true, state: toPublicState(room, Date.now()) };
 }
 
-export function createRoom(input: { name: unknown; rounds: unknown; mode: unknown }) {
+export function createRoom(input: { name: unknown; rounds: unknown }) {
   ensureTicker();
-  const mode: AnswerMode = input.mode === "choice" ? "choice" : "typing";
-  const code = createGameCode(MOVIES, { rounds: clampRounds(input.rounds), mode });
+  const code = createGameCode(MOVIES, { rounds: clampRounds(input.rounds) });
   const room: Room = {
     id: uniqueRoomId(),
     code,
@@ -467,7 +462,7 @@ export function rematch(roomId: string, token: string): ActionResult {
   if (player.pid !== room.hostPid) return fail("Only the host can start a rematch.");
   if (room.phase !== "done") return fail("The current reel is still running.");
 
-  room.code = createGameCode(MOVIES, { rounds: room.code.rounds, mode: room.code.mode });
+  room.code = createGameCode(MOVIES, { rounds: room.code.rounds });
   for (const entry of room.players.values()) {
     entry.score = 0;
     entry.correct = 0;
@@ -480,51 +475,6 @@ export function rematch(roomId: string, token: string): ActionResult {
   startRound(room, 0, Date.now());
   emit(room);
   return nowState(room);
-}
-
-export function submitGuess(
-  roomId: string,
-  token: string,
-  roundIndex: number,
-  guess: string,
-): ActionResult {
-  const room = requireRoom(roomId);
-  if (!room) return fail("This match no longer exists.");
-  const player = findByToken(room, token);
-  if (!player) return fail("You are not in this match.");
-  if (room.phase !== "round") return fail("There is no round in play.");
-  if (room.roundIndex !== roundIndex) return fail("That round has already moved on.");
-  if (answerFor(player, room.roundIndex)) return fail("You have already locked an answer.");
-
-  const movie = MOVIE_BY_ID.get(room.code.ids[room.roundIndex]);
-  if (!movie) return fail("Unknown film.");
-
-  player.lastSeen = Date.now();
-  const trimmed = guess.trim().slice(0, 80);
-  if (!isCorrectGuess(trimmed, movie.title)) {
-    // A miss costs time, not the round; only a correct guess locks the answer.
-    return { ok: true, state: toPublicState(room, Date.now()), correct: false };
-  }
-
-  const now = Date.now();
-  const limit = roundTimeMs(room.roundIndex);
-  const remaining = Math.max(0, room.roundEndsAt - now);
-  const { points } = scoreGuess({
-    mode: room.code.mode,
-    roundIndex: room.roundIndex,
-    remainingMs: remaining,
-    timeLimitMs: limit,
-    streakBefore: player.streak,
-  });
-  recordAnswer(room, player, {
-    status: "correct",
-    points,
-    msUsed: limit - remaining,
-    guess: trimmed,
-  });
-  if (everyoneAnswered(room)) enterReveal(room, now);
-  emit(room);
-  return { ok: true, state: toPublicState(room, now), correct: true };
 }
 
 export function submitPick(
@@ -546,29 +496,25 @@ export function submitPick(
   if (!movie || !picked) return fail("Unknown film.");
 
   const now = Date.now();
-  const limit = roundTimeMs(room.roundIndex);
   const remaining = Math.max(0, room.roundEndsAt - now);
   const correct = picked.id === movie.id;
 
   if (correct) {
     const { points } = scoreGuess({
-      mode: room.code.mode,
       roundIndex: room.roundIndex,
       remainingMs: remaining,
-      timeLimitMs: limit,
+      timeLimitMs: roundTimeMs(room.roundIndex),
       streakBefore: player.streak,
     });
     recordAnswer(room, player, {
       status: "correct",
       points,
-      msUsed: limit - remaining,
       guess: picked.title,
     });
   } else {
     recordAnswer(room, player, {
       status: "wrong",
       points: 0,
-      msUsed: limit - remaining,
       guess: picked.title,
     });
   }
@@ -590,13 +536,11 @@ export function submitSkip(roomId: string, token: string, roundIndex: number): A
   if (player.skipsLeft <= 0) return fail("No skips left.");
 
   const now = Date.now();
-  const limit = roundTimeMs(room.roundIndex);
   player.skipsLeft -= 1;
   player.lastSeen = now;
   recordAnswer(room, player, {
     status: "skipped",
     points: 0,
-    msUsed: limit - Math.max(0, room.roundEndsAt - now),
   });
   if (everyoneAnswered(room)) enterReveal(room, now);
   emit(room);

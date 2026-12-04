@@ -1,4 +1,4 @@
-import type { AnswerMode, GameCode, GameSettings, Movie } from "./types";
+import type { GameCode, GameSettings, Movie } from "./types";
 import { hashString, mulberry32, shuffle } from "./rng";
 
 export const TOTAL_SKIPS = 3;
@@ -11,9 +11,7 @@ export function roundTimeMs(roundIndex: number): number {
   return Math.max(ROUND_MIN_MS, ROUND_BASE_MS - ROUND_STEP_MS * roundIndex);
 }
 
-export function basePoints(mode: AnswerMode): number {
-  return mode === "typing" ? 110 : 70;
-}
+const BASE_POINTS = 70;
 
 export interface ScoreBreakdown {
   points: number;
@@ -28,17 +26,16 @@ export interface ScoreBreakdown {
  * growing round multiplier, and a small bonus for a hot streak.
  */
 export function scoreGuess(args: {
-  mode: AnswerMode;
   roundIndex: number;
   remainingMs: number;
   timeLimitMs: number;
   streakBefore: number;
 }): ScoreBreakdown {
-  const { mode, roundIndex, remainingMs, timeLimitMs, streakBefore } = args;
+  const { roundIndex, remainingMs, timeLimitMs, streakBefore } = args;
   const speed = Math.min(1, Math.max(0, remainingMs / timeLimitMs));
   const multiplier = Math.min(1.8, 1 + 0.08 * roundIndex);
   // Even a last-second answer is worth something.
-  const base = Math.round(basePoints(mode) * (0.25 + 0.75 * speed) * multiplier);
+  const base = Math.round(BASE_POINTS * (0.25 + 0.75 * speed) * multiplier);
   const bonus = 20 * Math.min(Math.max(streakBefore, 0), 5);
   return {
     points: base + bonus,
@@ -58,7 +55,6 @@ export function createGameCode(
   const picked = shuffle(pool, mulberry32(seed)).slice(0, rounds);
   return {
     v: 1,
-    mode: settings.mode,
     rounds: picked.length,
     ids: picked.map((movie) => movie.id),
     seed,
@@ -68,7 +64,7 @@ export function createGameCode(
 /** A shared daily set that is identical for everyone on the same date. */
 export function createDailyCode(pool: readonly Movie[]): GameCode {
   const day = new Date().toISOString().slice(0, 10);
-  return createGameCode(pool, { rounds: 10, mode: "typing" }, hashString(`blind-reel:${day}`));
+  return createGameCode(pool, { rounds: 10 }, hashString(`blind-reel:${day}`));
 }
 
 /** Build four deterministic options, biased towards the same genre and era. */

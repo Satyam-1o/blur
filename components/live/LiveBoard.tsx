@@ -10,8 +10,9 @@ import type { LiveState } from "@/lib/live/types";
 import { LIVE_REVEAL_MS } from "@/lib/live/types";
 import type { Movie, RoundStatus } from "@/lib/types";
 import { TOTAL_SKIPS } from "@/lib/game";
+import { MOVIE_BY_ID } from "@/lib/movies";
 import { Scoreboard } from "@/components/live/Scoreboard";
-import { LiveAnswerPanel } from "@/components/live/LiveAnswerPanel";
+import { ChoiceAnswer } from "@/components/game/ChoiceAnswer";
 
 interface LiveBoardProps {
   state: LiveState;
@@ -20,7 +21,6 @@ interface LiveBoardProps {
   revealRemaining: number;
   busy: boolean;
   error: string;
-  onGuess: (guess: string) => Promise<boolean>;
   onPick: (movie: Movie) => void;
   onSkip: () => void;
   onExit: () => void;
@@ -44,13 +44,15 @@ export function LiveBoard({
   revealRemaining,
   busy,
   error,
-  onGuess,
   onPick,
   onSkip,
   onExit,
 }: LiveBoardProps) {
   const me = state.players.find((player) => player.pid === myPid);
   const phase = state.phase;
+  const choices = (state.choices ?? [])
+    .map((id) => MOVIE_BY_ID.get(id))
+    .filter((movie): movie is Movie => Boolean(movie));
   const timeLimit = state.roundLimitMs || 1;
   const progress = phase === "reveal" ? 1 : clamp(1 - remaining / timeLimit);
   const locked = me?.locked ?? false;
@@ -107,7 +109,7 @@ export function LiveBoard({
             <div className="relative z-10 border-2 border-edge bg-paper p-1.5 shadow-print-sm sm:p-2">
               <div className="mb-1.5 hidden items-center justify-between font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft sm:flex">
                 <span>Frame {String(state.roundIndex + 1).padStart(3, "0")}</span>
-                <span>{state.mode === "typing" ? "Type it" : "4 choices"}</span>
+                <span>4 choices</span>
               </div>
               <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
                 {state.posterPath && (
@@ -146,9 +148,7 @@ export function LiveBoard({
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
                   {phase === "reveal"
                     ? "Everyone sees the same poster. The next one opens in a moment."
-                    : state.mode === "typing"
-                      ? "Type the title. Typos are fine. Beat everyone to it."
-                      : "Pick the film. Everyone sees the same options."}
+                    : "Pick the film. Everyone sees the same options."}
                 </p>
               </div>
               <span className="hidden shrink-0 border-2 border-edge bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
@@ -191,11 +191,10 @@ export function LiveBoard({
                 </p>
               </div>
             ) : (
-              <LiveAnswerPanel
+              <ChoiceAnswer
                 key={state.roundIndex}
-                state={state}
+                choices={choices}
                 disabled={busy || phase !== "round"}
-                onGuess={onGuess}
                 onPick={onPick}
               />
             )}
