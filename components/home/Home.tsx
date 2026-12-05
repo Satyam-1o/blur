@@ -19,12 +19,12 @@ import {
   UsersIcon,
 } from "@/components/ui/Icons";
 import { MOVIES } from "@/lib/movies";
-import { createDailyCode, createGameCode } from "@/lib/game";
+import { GAME_MODE_META, createDailyCode, createGameCode } from "@/lib/game";
 import { decodeGameCode, encodeGameCode, extractCode } from "@/lib/codec";
 import { saveName } from "@/lib/storage";
 import { saveIdentity } from "@/lib/live/identity";
 import { useStore } from "@/lib/useStore";
-import { ROUND_OPTIONS, type GameCode } from "@/lib/types";
+import { GAME_MODES, ROUND_OPTIONS, type GameCode, type GameMode } from "@/lib/types";
 
 const HERO_MOVIE =
   MOVIES.find((movie) => movie.title === "Spider-Man: Into the Spider-Verse") ??
@@ -35,6 +35,7 @@ export default function Home() {
   const store = useStore();
   const [typedName, setTypedName] = useState<string | null>(null);
   const [rounds, setRounds] = useState<number>(10);
+  const [mode, setMode] = useState<GameMode>("classic");
   const [peek, setPeek] = useState(false);
   const [joinValue, setJoinValue] = useState("");
   const [joinError, setJoinError] = useState("");
@@ -53,11 +54,11 @@ export default function Home() {
   }
 
   function startSolo() {
-    launch(createGameCode(MOVIES, { rounds }));
+    launch(createGameCode(MOVIES, { rounds, mode }));
   }
 
   function startChallenge() {
-    launch(createGameCode(MOVIES, { rounds }), "&x=1");
+    launch(createGameCode(MOVIES, { rounds, mode }), "&x=1");
   }
 
   function startDaily() {
@@ -171,37 +172,88 @@ export default function Home() {
               </label>
 
               <div className="mt-5">
-                <span className="label">Reel length</span>
-                <div className="mt-2 flex gap-1 rounded-xl bg-subtle p-1">
-                  {ROUND_OPTIONS.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => setRounds(option)}
-                      aria-pressed={rounds === option}
-                      className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        rounds === option
-                          ? "bg-surface text-fg shadow-sm"
-                          : "text-muted hover:text-fg"
-                      }`}
-                    >
-                      {option} posters
-                    </button>
-                  ))}
+                <span className="label">Game mode</span>
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  {GAME_MODES.map((option) => {
+                    const meta = GAME_MODE_META[option];
+                    const active = mode === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setMode(option)}
+                        aria-pressed={active}
+                        className={`rounded-xl border p-3 text-left transition-colors ${
+                          active
+                            ? "border-accent/50 bg-accent-soft"
+                            : "border-line bg-surface hover:bg-subtle"
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{meta.label}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                          {meta.blurb}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
+              {mode === "classic" ? (
+                <div className="mt-5">
+                  <span className="label">Reel length</span>
+                  <div className="mt-2 flex gap-1 rounded-xl bg-subtle p-1">
+                    {ROUND_OPTIONS.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setRounds(option)}
+                        aria-pressed={rounds === option}
+                        className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          rounds === option
+                            ? "bg-surface text-fg shadow-sm"
+                            : "text-muted hover:text-fg"
+                        }`}
+                      >
+                        {option} posters
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
+                  {mode === "blitz" ? (
+                    <BoltIcon className="h-4 w-4 shrink-0 text-accent" />
+                  ) : (
+                    <ClockIcon className="h-4 w-4 shrink-0 text-accent" />
+                  )}
+                  {mode === "blitz"
+                    ? "One 60-second clock. Wrong answers cost 4 seconds, so guess carefully but fast."
+                    : "The first poster gives you 18 seconds. Every next one is shorter. A timeout ends the run."}
+                </div>
+              )}
+
               <div className="mt-5 flex flex-col gap-2.5">
                 <button type="button" onClick={startSolo} className="btn-primary w-full py-3">
-                  <PlayIcon className="h-4 w-4" />
-                  Start the reel
+                  {mode === "classic" ? (
+                    <PlayIcon className="h-4 w-4" />
+                  ) : mode === "blitz" ? (
+                    <BoltIcon className="h-4 w-4" />
+                  ) : (
+                    <ClockIcon className="h-4 w-4" />
+                  )}
+                  {mode === "classic"
+                    ? "Start the reel"
+                    : mode === "blitz"
+                      ? "Start the blitz"
+                      : "Start the run"}
                 </button>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={startLive}
                     disabled={creatingLive}
-                    title="Same poster, same clock, live head-to-head"
+                    title="Same poster, same clock, live head-to-head — always classic rules"
                     className="btn-secondary"
                   >
                     <BoltIcon className="h-4 w-4" />
@@ -217,6 +269,11 @@ export default function Home() {
                     Challenge a friend
                   </button>
                 </div>
+                {mode !== "classic" && (
+                  <p className="text-xs text-muted">
+                    Live matches are always classic. Challenge links carry your mode.
+                  </p>
+                )}
                 {liveError && (
                   <p className="text-sm text-danger" role="alert">
                     {liveError}
@@ -229,7 +286,10 @@ export default function Home() {
                   <SparkIcon className="h-3.5 w-3.5" />
                   Play today&apos;s 10
                 </button>
-                <p className="text-xs text-muted">Four choices · {rounds} posters</p>
+                <p className="text-xs text-muted">
+                  Four choices ·{" "}
+                  {mode === "classic" ? `${rounds} posters` : GAME_MODE_META[mode].tagline}
+                </p>
               </div>
 
               <div className="mt-5 border-t border-line pt-4">
@@ -323,14 +383,14 @@ export default function Home() {
               number="03"
               icon={<BoltIcon className="h-4 w-4" />}
               title="Speed is the whole game"
-              text="Answer early to bank more points. Chain correct answers for a streak bonus, and spend your three skips wisely."
+              text="Answer early to bank more points and chain correct answers for a streak bonus. Classic gives you three skips; blitz and endless live purely on the clock."
             />
           </div>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>Four choices per poster — pick the film before the clock runs out.</span>
             <span className="inline-flex items-center gap-1.5">
               <SkipIcon className="h-3.5 w-3.5" />
-              3 skips per reel
+              3 skips in classic
             </span>
           </div>
         </section>

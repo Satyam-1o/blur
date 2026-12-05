@@ -1,3 +1,5 @@
+import type { GameMode } from "./types";
+
 const KEY = "reelguess.v1";
 
 /** Enough games to make the history page useful without unbounded growth. */
@@ -9,6 +11,7 @@ export interface HistoryEntry {
   correct: number;
   total: number;
   rounds: number;
+  mode?: GameMode;
 }
 
 export interface AppStore {

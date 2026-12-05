@@ -13,10 +13,13 @@ import { Results } from "@/components/game/Results";
 import { SkipIcon, UsersIcon, XIcon } from "@/components/ui/Icons";
 import { MOVIES, MOVIE_BY_ID, posterUrl } from "@/lib/movies";
 import {
+  BLITZ_MS,
+  BLITZ_PENALTY_MS,
   TOTAL_SKIPS,
   buildChoices,
   createGameCode,
   roundTimeMs,
+  scoreBlitz,
   scoreGuess,
   statusToMark,
 } from "@/lib/game";
@@ -29,7 +32,7 @@ import {
 } from "@/lib/codec";
 import { loadStore, recordGame } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
-import type { GameResult, Movie, RoundResult, RoundStatus } from "@/lib/types";
+import type { GameMode, GameResult, Movie, RoundResult, RoundStatus } from "@/lib/types";
 
 type Phase = "playing" | "reveal" | "done";
 
@@ -48,6 +51,10 @@ export default function Game() {
   const challengeIntent = params.get("x") === "1";
 
   const game = useMemo(() => decodeGameCode(rawCode), [rawCode]);
+  const mode: GameMode = game?.mode ?? "classic";
+  const isBlitz = mode === "blitz";
+  const isEndless = mode === "endless";
+
   const movies = useMemo<Movie[]>(() => {
     if (!game) return [];
     const out: Movie[] = [];
@@ -72,7 +79,8 @@ export default function Game() {
   const [results, setResults] = useState<RoundResult[]>([]);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [skipsLeft, setSkipsLeft] = useState(TOTAL_SKIPS);
+  const [skipsLeft, setSkipsLeft] = useState(mode === "classic" ? TOTAL_SKIPS : 0);
+  const [timeBank, setTimeBank] = useState(BLITZ_MS);
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
   const [imageError, setImageError] = useState(false);
   const [imageReady, setImageReady] = useState(false);
@@ -86,26 +94,30 @@ export default function Game() {
   const bestStreakRef = useRef(0);
   const resolvedRef = useRef(-1);
   const savedRef = useRef(false);
+  const finishedRef = useRef(false);
+  const bankRef = useRef(BLITZ_MS);
 
   const movie = movies[roundIndex];
-  const timeLimit = roundTimeMs(roundIndex);
+  const timeLimit = roundTimeMs(roundIndex, mode);
 
   const resolveRound = useCallback(
-    (status: RoundStatus, remainingMs: number, extra?: { guess?: string }) => {
+    (status: RoundStatus, remainingMs: number, extra?: { guess?: string; points?: number }) => {
       if (!game || !movie) return;
       if (resolvedRef.current === roundIndex) return;
       resolvedRef.current = roundIndex;
 
-      const limit = roundTimeMs(roundIndex);
+      const limit = roundTimeMs(roundIndex, mode);
       let points = 0;
       let nextStreak = 0;
       if (status === "correct") {
-        points = scoreGuess({
-          roundIndex,
-          remainingMs: Math.max(0, remainingMs),
-          timeLimitMs: limit,
-          streakBefore: streakRef.current,
-        }).points;
+        points =
+          extra?.points ??
+          scoreGuess({
+            roundIndex,
+            remainingMs: Math.max(0, remainingMs),
+            timeLimitMs: limit,
+            streakBefore: streakRef.current,
+          }).points;
         nextStreak = streakRef.current + 1;
       }
 
@@ -127,18 +139,23 @@ export default function Game() {
       setReveal({ status, points, movie, guess: extra?.guess });
       setPhase("reveal");
     },
-    [game, movie, roundIndex],
+    [game, movie, roundIndex, mode],
   );
 
   const handleTimeout = useCallback(() => {
+    if (isBlitz) return;
     resolveRound("timeout", 0);
-  }, [resolveRound]);
+  }, [isBlitz, resolveRound]);
 
   const remaining = useCountdown(
     timeLimit,
-    valid && phase === "playing" && imageReady,
+    valid && !isBlitz && phase === "playing" && imageReady && !imageError,
     handleTimeout,
+    roundIndex,
   );
+
+  const clockRemaining = isBlitz ? timeBank : remaining;
+  const clockLimit = isBlitz ? BLITZ_MS : timeLimit;
 
   const choices = useMemo(
     () => (game && movie ? buildChoices(movie, MOVIES, game.seed) : []),
@@ -156,14 +173,26 @@ export default function Game() {
   function handlePick(picked: Movie) {
     if (phase !== "playing" || !movie) return;
     if (picked.id === movie.id) {
-      resolveRound("correct", remaining, { guess: picked.title });
+      if (isBlitz) {
+        resolveRound("correct", clockRemaining, {
+          guess: picked.title,
+          points: scoreBlitz(streakRef.current),
+        });
+      } else {
+        resolveRound("correct", remaining, { guess: picked.title });
+      }
     } else {
-      resolveRound("wrong", remaining, { guess: picked.title });
+      if (isBlitz) {
+        const next = Math.max(0, bankRef.current - BLITZ_PENALTY_MS);
+        bankRef.current = next;
+        setTimeBank(next);
+      }
+      resolveRound("wrong", isBlitz ? clockRemaining : remaining, { guess: picked.title });
     }
   }
 
   function handleSkip() {
-    if (phase !== "playing" || skipsLeft <= 0) return;
+    if (mode !== "classic" || phase !== "playing" || skipsLeft <= 0) return;
     setSkipsLeft((value) => value - 1);
     resolveRound("skipped", remaining);
   }
@@ -174,14 +203,17 @@ export default function Game() {
   }
 
   function finish() {
-    if (!game) return;
+    if (!game || finishedRef.current) return;
+    finishedRef.current = true;
+
     const finalResults = resultsRef.current;
     const stored = loadStore();
     const final: GameResult = {
       v: 1,
       hash: gameHash(game),
       name: (stored.name || "Player").slice(0, 24),
-      rounds: game.rounds,
+      mode,
+      rounds: finalResults.length,
       score: scoreRef.current,
       correct: finalResults.filter((entry) => entry.status === "correct").length,
       bestStreak: bestStreakRef.current,
@@ -199,6 +231,7 @@ export default function Game() {
         correct: final.correct,
         total: final.rounds,
         rounds: final.rounds,
+        mode,
       });
     }
 
@@ -210,9 +243,46 @@ export default function Game() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const finishRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    finishRef.current = finish;
+  });
+
+  // The blitz clock is a shared bank: it only drains while a poster is in
+  // front of the player, and pauses during the answer reveal.
+  const bankActive = valid && isBlitz && phase === "playing" && imageReady && !imageError;
+  useEffect(() => {
+    if (!bankActive) return;
+    let raf = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const next = Math.max(0, bankRef.current - (now - last));
+      last = now;
+      bankRef.current = next;
+      setTimeBank(next);
+      if (next <= 0) {
+        finishRef.current();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [bankActive]);
+
   function advance() {
     if (!game) return;
-    if (roundIndex + 1 >= game.rounds) {
+    if (isEndless && reveal?.status === "timeout") {
+      finish();
+      return;
+    }
+    if (isBlitz && bankRef.current <= 0) {
+      finish();
+      return;
+    }
+    if (roundIndex + 1 >= movies.length) {
       finish();
       return;
     }
@@ -230,14 +300,15 @@ export default function Game() {
 
   useEffect(() => {
     if (phase !== "reveal" || !reveal) return;
-    const delay = reveal.status === "correct" ? 3200 : 4200;
+    const correct = reveal.status === "correct";
+    const delay = isBlitz ? (correct ? 1400 : 1900) : correct ? 3200 : 4200;
     const timer = window.setTimeout(() => advanceRef.current(), delay);
     return () => window.clearTimeout(timer);
-  }, [phase, reveal, roundIndex]);
+  }, [phase, reveal, roundIndex, isBlitz]);
 
   function playAgain() {
     if (!game) return;
-    const next = createGameCode(MOVIES, { rounds: game.rounds });
+    const next = createGameCode(MOVIES, { rounds: game.rounds, mode });
 
     resultsRef.current = [];
     scoreRef.current = 0;
@@ -245,11 +316,14 @@ export default function Game() {
     bestStreakRef.current = 0;
     resolvedRef.current = -1;
     savedRef.current = false;
+    finishedRef.current = false;
+    bankRef.current = BLITZ_MS;
 
     setResults([]);
     setScore(0);
     setStreak(0);
-    setSkipsLeft(TOTAL_SKIPS);
+    setSkipsLeft(mode === "classic" ? TOTAL_SKIPS : 0);
+    setTimeBank(BLITZ_MS);
     setReveal(null);
     setPhase("playing");
     setImageError(false);
@@ -309,8 +383,23 @@ export default function Game() {
     );
   }
 
-  const isLast = roundIndex + 1 >= game.rounds;
-  const progress = phase === "reveal" ? 1 : Math.min(1, Math.max(0, 1 - remaining / timeLimit));
+  const isLast =
+    roundIndex + 1 >= movies.length ||
+    (isEndless && reveal?.status === "timeout") ||
+    (isBlitz && timeBank <= 0);
+  const progress =
+    phase === "reveal" ? 1 : Math.min(1, Math.max(0, 1 - clockRemaining / clockLimit));
+  const correctCount = results.filter((entry) => entry.status === "correct").length;
+  let bestStreakNow = 0;
+  let runningStreak = 0;
+  for (const entry of results) {
+    if (entry.status === "correct") {
+      runningStreak += 1;
+      bestStreakNow = Math.max(bestStreakNow, runningStreak);
+    } else {
+      runningStreak = 0;
+    }
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -346,11 +435,14 @@ export default function Game() {
         <Hud
           round={roundIndex + 1}
           rounds={game.rounds}
+          mode={mode}
           score={score}
           streak={streak}
+          correct={correctCount}
+          bestStreak={bestStreakNow}
           skipsLeft={skipsLeft}
-          remainingMs={remaining}
-          timeLimitMs={timeLimit}
+          remainingMs={clockRemaining}
+          timeLimitMs={clockLimit}
         />
 
         <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,320px)_1fr] lg:items-start">
@@ -377,7 +469,7 @@ export default function Game() {
                   </div>
                 )}
                 <span className="badge absolute left-2 top-2 border-transparent bg-surface/90 text-fg backdrop-blur">
-                  Round {roundIndex + 1}
+                  {mode === "classic" ? "Round" : "Poster"} {roundIndex + 1}
                 </span>
               </div>
             </div>
@@ -401,7 +493,11 @@ export default function Game() {
               <p className="mt-1 text-sm text-muted">
                 {phase === "reveal"
                   ? "Here is the film behind the blur."
-                  : "Pick the film. The blur lifts as time runs out."}
+                  : isBlitz
+                    ? "Beat the clock. A wrong answer costs 4 seconds."
+                    : isEndless
+                      ? "Keep guessing. One timeout ends the run."
+                      : "Pick the film. The blur lifts as time runs out."}
               </p>
             </div>
 
@@ -429,13 +525,14 @@ export default function Game() {
                   movie={reveal.movie}
                   points={reveal.points}
                   guess={reveal.guess}
+                  mode={mode}
                   isLast={isLast}
                   onNext={advance}
                 />
               )
             )}
 
-            {phase === "playing" && !imageError && (
+            {phase === "playing" && !imageError && mode === "classic" && (
               <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <button
                   type="button"

@@ -5,28 +5,40 @@ import { useEffect, useRef, useState } from "react";
 interface Timing {
   duration: number;
   remaining: number;
+  key: unknown;
 }
 
 /**
  * Timestamp-based countdown. Uses requestAnimationFrame for a smooth bar but
  * derives remaining time from wall-clock timestamps, so throttled tabs do not
- * drift. `onExpire` fires at most once per run.
+ * drift. `onExpire` fires at most once per run. Pass a `resetKey` that changes
+ * per round so consecutive rounds with the same duration still restart.
  */
-export function useCountdown(durationMs: number, active: boolean, onExpire: () => void) {
-  const [timing, setTiming] = useState<Timing>({ duration: durationMs, remaining: durationMs });
+export function useCountdown(
+  durationMs: number,
+  active: boolean,
+  onExpire: () => void,
+  resetKey: unknown = 0,
+) {
+  const [timing, setTiming] = useState<Timing>({
+    duration: durationMs,
+    remaining: durationMs,
+    key: resetKey,
+  });
   const expireRef = useRef(onExpire);
 
   useEffect(() => {
     expireRef.current = onExpire;
   });
 
-  // Reset when the round length changes, during render (the supported way to
-  // adjust state when a prop changes) rather than in an effect.
-  if (timing.duration !== durationMs) {
-    setTiming({ duration: durationMs, remaining: durationMs });
+  // Reset when the round length or the round itself changes, during render
+  // (the supported way to adjust state when a prop changes).
+  if (timing.duration !== durationMs || timing.key !== resetKey) {
+    setTiming({ duration: durationMs, remaining: durationMs, key: resetKey });
   }
 
-  const remaining = timing.duration === durationMs ? timing.remaining : durationMs;
+  const stale = timing.duration !== durationMs || timing.key !== resetKey;
+  const remaining = stale ? durationMs : timing.remaining;
 
   useEffect(() => {
     if (!active) return;
@@ -36,7 +48,7 @@ export function useCountdown(durationMs: number, active: boolean, onExpire: () =
 
     const tick = (now: number) => {
       const rem = Math.max(0, durationMs - (now - start));
-      setTiming({ duration: durationMs, remaining: rem });
+      setTiming({ duration: durationMs, remaining: rem, key: resetKey });
       if (rem <= 0) {
         if (!expired) {
           expired = true;
@@ -49,7 +61,7 @@ export function useCountdown(durationMs: number, active: boolean, onExpire: () =
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, durationMs]);
+  }, [active, durationMs, resetKey]);
 
   return remaining;
 }

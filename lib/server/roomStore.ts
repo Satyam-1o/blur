@@ -111,7 +111,7 @@ function sanitizeName(value: unknown, fallback = "Player"): string {
 
 function clampRounds(value: unknown): number {
   const rounds = typeof value === "number" ? Math.round(value) : 10;
-  return rounds === 5 || rounds === 15 ? rounds : 10;
+  return rounds === 10 || rounds === 15 || rounds === 20 ? rounds : 10;
 }
 
 function answerFor(player: InternalPlayer, roundIndex: number): LiveAnswer | null {

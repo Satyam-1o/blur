@@ -1,6 +1,6 @@
 "use client";
 
-import type { Movie, RoundStatus } from "@/lib/types";
+import type { GameMode, Movie, RoundStatus } from "@/lib/types";
 import { ArrowRightIcon, CheckIcon, ClockIcon, SkipIcon, XIcon } from "@/components/ui/Icons";
 
 interface RevealPanelProps {
@@ -8,6 +8,7 @@ interface RevealPanelProps {
   movie: Movie;
   points: number;
   guess?: string;
+  mode?: GameMode;
   isLast: boolean;
   onNext: () => void;
 }
@@ -26,7 +27,16 @@ const BADGES: Record<RoundStatus, string> = {
   skipped: "badge",
 };
 
-export function RevealPanel({ status, movie, points, guess, isLast, onNext }: RevealPanelProps) {
+export function RevealPanel({
+  status,
+  movie,
+  points,
+  guess,
+  mode = "classic",
+  isLast,
+  onNext,
+}: RevealPanelProps) {
+  const title = status === "timeout" && mode === "endless" ? "Run over" : TITLES[status];
   const icon =
     status === "correct" ? (
       <CheckIcon className="h-3.5 w-3.5" />
@@ -43,7 +53,7 @@ export function RevealPanel({ status, movie, points, guess, isLast, onNext }: Re
       <div className="flex items-start justify-between gap-3">
         <span className={BADGES[status]}>
           {icon}
-          {TITLES[status]}
+          {title}
         </span>
         <div className="text-right">
           <div
@@ -63,14 +73,21 @@ export function RevealPanel({ status, movie, points, guess, isLast, onNext }: Re
           {movie.title}{" "}
           <span className="text-sm font-normal text-muted">({movie.year})</span>
         </div>
-        {status === "wrong" && guess && (
-          <div className="mt-1 text-sm text-danger">You picked “{guess}”</div>
+        {status === "wrong" && (
+          <div className="mt-1 text-sm text-danger">
+            You picked “{guess}”
+            {mode === "blitz" && <span className="text-muted"> · 4 seconds lost</span>}
+          </div>
         )}
         {status === "skipped" && (
           <div className="mt-1 text-sm text-muted">No points. The streak resets.</div>
         )}
         {status === "timeout" && (
-          <div className="mt-1 text-sm text-muted">The poster is sharp now. Too late.</div>
+          <div className="mt-1 text-sm text-muted">
+            {mode === "endless"
+              ? "The clock caught you. That is the end of the run."
+              : "The poster is sharp now. Too late."}
+          </div>
         )}
       </div>
 

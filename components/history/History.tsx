@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FilmIcon, PlayIcon } from "@/components/ui/Icons";
+import { GAME_MODE_META } from "@/lib/game";
 import { clearHistory, type HistoryEntry } from "@/lib/storage";
 import { useStore } from "@/lib/useStore";
 
@@ -131,6 +132,8 @@ function GameRow({ entry }: { entry: HistoryEntry }) {
             hour: "2-digit",
             minute: "2-digit",
           })}
+          {" · "}
+          {GAME_MODE_META[entry.mode ?? "classic"].label}
           {" · "}
           {entry.correct}/{total} correct
         </div>

@@ -3,9 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import type { GameResult, RoundResult } from "@/lib/types";
+import type { GameMode, GameResult, RoundResult } from "@/lib/types";
 import { MOVIE_BY_ID, posterUrl } from "@/lib/movies";
-import { scoreTitle } from "@/lib/game";
+import { GAME_MODE_META, scoreTitle } from "@/lib/game";
 import { CopyField } from "@/components/ui/CopyField";
 import { Brand } from "@/components/Brand";
 import {
@@ -38,6 +38,10 @@ export function Results({
   challengeIntent,
   onPlayAgain,
 }: ResultsProps) {
+  const mode: GameMode = result.mode ?? "classic";
+  const accuracy = result.rounds
+    ? Math.round((result.correct / result.rounds) * 100)
+    : 0;
   const winner = rival
     ? result.score === rival.score
       ? "tie"
@@ -52,7 +56,7 @@ export function Results({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted">
-            Official scorecard ·{" "}
+            Official scorecard · {GAME_MODE_META[mode].label} ·{" "}
             {new Date(result.date).toLocaleDateString(undefined, {
               month: "long",
               day: "numeric",
@@ -90,11 +94,19 @@ export function Results({
               value={`${result.bestStreak}`}
               icon={<FlameIcon className="h-3.5 w-3.5" />}
             />
-            <Stat
-              label="Skips used"
-              value={`${result.skips}`}
-              icon={<SkipIcon className="h-3.5 w-3.5" />}
-            />
+            {mode === "classic" ? (
+              <Stat
+                label="Skips used"
+                value={`${result.skips}`}
+                icon={<SkipIcon className="h-3.5 w-3.5" />}
+              />
+            ) : (
+              <Stat
+                label="Accuracy"
+                value={`${accuracy}%`}
+                icon={<SparkIcon className="h-3.5 w-3.5" />}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -242,7 +254,7 @@ export function Results({
       <div className="mt-8 flex items-center justify-between border-t border-line pt-4">
         <Brand asLink size="sm" />
         <span className="text-xs text-muted">
-          {result.rounds} reels · {result.correct} named
+          {result.rounds} {mode === "classic" ? "reels" : "posters"} · {result.correct} named
         </span>
       </div>
     </div>

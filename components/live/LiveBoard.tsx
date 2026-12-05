@@ -93,6 +93,8 @@ export function LiveBoard({
           rounds={state.rounds}
           score={me?.score ?? 0}
           streak={me?.streak ?? 0}
+          correct={me?.correct ?? 0}
+          bestStreak={me?.bestStreak ?? 0}
           skipsLeft={me?.skipsLeft ?? 0}
           remainingMs={hudRemaining}
           timeLimitMs={hudLimit}

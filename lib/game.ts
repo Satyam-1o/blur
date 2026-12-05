@@ -1,4 +1,4 @@
-import type { GameCode, GameSettings, Movie } from "./types";
+import type { GameCode, GameMode, GameSettings, Movie } from "./types";
 import { hashString, mulberry32, shuffle } from "./rng";
 
 export const TOTAL_SKIPS = 3;
@@ -6,10 +6,54 @@ export const ROUND_BASE_MS = 22_000;
 export const ROUND_STEP_MS = 1_200;
 export const ROUND_MIN_MS = 8_000;
 
-/** Time allowed for a question. Every round is a little shorter. */
-export function roundTimeMs(roundIndex: number): number {
+/** Blitz: one shared bank of time, spent only while a poster is on screen. */
+export const BLITZ_MS = 60_000;
+export const BLITZ_PENALTY_MS = 4_000;
+export const BLITZ_POOL = 60;
+export const BLITZ_BASE_POINTS = 100;
+
+/** Endless: the per-poster clock shrinks until a timeout ends the run. */
+export const ENDLESS_BASE_MS = 18_000;
+export const ENDLESS_STEP_MS = 900;
+export const ENDLESS_MIN_MS = 4_000;
+export const ENDLESS_POOL = 120;
+
+/**
+ * Time allowed for a question. Classic drops from 22s to 8s, endless keeps
+ * shrinking until it hits a four-second floor.
+ */
+export function roundTimeMs(roundIndex: number, mode: GameMode = "classic"): number {
+  if (mode === "endless") {
+    return Math.max(ENDLESS_MIN_MS, ENDLESS_BASE_MS - ENDLESS_STEP_MS * roundIndex);
+  }
   return Math.max(ROUND_MIN_MS, ROUND_BASE_MS - ROUND_STEP_MS * roundIndex);
 }
+
+/** Flat, fast blitz scoring with a small streak kicker. */
+export function scoreBlitz(streakBefore: number): number {
+  return BLITZ_BASE_POINTS + 20 * Math.min(Math.max(streakBefore, 0), 5);
+}
+
+export const GAME_MODE_META: Record<
+  GameMode,
+  { label: string; tagline: string; blurb: string }
+> = {
+  classic: {
+    label: "Classic",
+    tagline: "Fixed reel",
+    blurb: "10, 15 or 20 posters. Three skips.",
+  },
+  blitz: {
+    label: "Blitz",
+    tagline: "60 seconds",
+    blurb: "Name as many as you can. Each miss costs 4 seconds.",
+  },
+  endless: {
+    label: "Endless",
+    tagline: "Until time runs out",
+    blurb: "Keep guessing until the shrinking clock catches you.",
+  },
+};
 
 const BASE_POINTS = 70;
 
@@ -51,10 +95,16 @@ export function createGameCode(
   settings: GameSettings,
   seed = Date.now() >>> 0,
 ): GameCode {
-  const rounds = Math.max(1, Math.min(settings.rounds, pool.length));
+  const mode = settings.mode ?? "classic";
+  // Blitz and endless need a deep pool of posters; the clock, not a round
+  // count, decides when the run ends.
+  const requested =
+    mode === "blitz" ? BLITZ_POOL : mode === "endless" ? ENDLESS_POOL : settings.rounds;
+  const rounds = Math.max(1, Math.min(requested, pool.length));
   const picked = shuffle(pool, mulberry32(seed)).slice(0, rounds);
   return {
     v: 1,
+    mode,
     rounds: picked.length,
     ids: picked.map((movie) => movie.id),
     seed,
@@ -64,7 +114,11 @@ export function createGameCode(
 /** A shared daily set that is identical for everyone on the same date. */
 export function createDailyCode(pool: readonly Movie[]): GameCode {
   const day = new Date().toISOString().slice(0, 10);
-  return createGameCode(pool, { rounds: 10 }, hashString(`blind-reel:${day}`));
+  return createGameCode(
+    pool,
+    { rounds: 10, mode: "classic" },
+    hashString(`blind-reel:${day}`),
+  );
 }
 
 /** Build four deterministic options, biased towards the same genre and era. */

@@ -9,12 +9,16 @@ export interface Movie {
   original_language: string;
 }
 
+export type GameMode = "classic" | "blitz" | "endless";
+
 export interface GameSettings {
   rounds: number;
+  mode?: GameMode;
 }
 
 export interface GameCode extends GameSettings {
   v: 1;
+  mode: GameMode;
   /** Movie ids in play order. Explicit so every player gets the same game. */
   ids: number[];
   /** Seed used for deterministic multiple-choice options. */
@@ -34,6 +38,8 @@ export interface GameResult {
   v: 1;
   hash: string;
   name: string;
+  mode?: GameMode;
+  /** Posters attempted. */
   rounds: number;
   score: number;
   correct: number;
@@ -44,4 +50,5 @@ export interface GameResult {
   date: number;
 }
 
-export const ROUND_OPTIONS = [5, 10, 15] as const;
+export const ROUND_OPTIONS = [10, 15, 20] as const;
+export const GAME_MODES = ["classic", "blitz", "endless"] as const;
