@@ -11,7 +11,7 @@ export function Brand({
   const mark = (
     <span className="inline-flex items-center gap-2">
       <span
-        className={`grid place-items-center rounded-lg bg-accent text-white ${
+        className={`grid place-items-center rounded-lg bg-accent text-on-accent ${
           size === "sm" ? "h-7 w-7" : "h-8 w-8"
         }`}
       >

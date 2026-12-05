@@ -162,8 +162,12 @@ export function Results({
                     }`}
                   />
                   <span
-                    className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-white ${
-                      correct ? "bg-success" : skipped ? "bg-muted" : "bg-danger"
+                    className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full ${
+                      correct
+                        ? "bg-success text-on-success"
+                        : skipped
+                          ? "bg-muted text-bg"
+                          : "bg-danger text-on-danger"
                     }`}
                   >
                     {correct ? (

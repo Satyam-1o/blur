@@ -22,7 +22,7 @@ export function ChoiceAnswer({ choices, disabled, onPick }: ChoiceAnswerProps) {
           onClick={() => onPick(movie)}
           className="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40 hover:bg-accent-soft/50 disabled:cursor-default disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface"
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-subtle text-xs font-semibold text-muted transition-colors group-hover:bg-accent group-hover:text-white group-disabled:group-hover:bg-subtle group-disabled:group-hover:text-muted">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-subtle text-xs font-semibold text-muted transition-colors group-hover:bg-accent group-hover:text-on-accent group-disabled:group-hover:bg-subtle group-disabled:group-hover:text-muted">
             {LETTERS[index]}
           </span>
           <span className="min-w-0">

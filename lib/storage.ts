@@ -1,5 +1,8 @@
 const KEY = "reelguess.v1";
 
+/** Enough games to make the history page useful without unbounded growth. */
+export const HISTORY_LIMIT = 50;
+
 export interface HistoryEntry {
   date: number;
   score: number;
@@ -24,7 +27,9 @@ export function loadStore(): AppStore {
     return {
       name: typeof parsed.name === "string" ? parsed.name.slice(0, 24) : "",
       best: typeof parsed.best === "number" ? parsed.best : 0,
-      history: Array.isArray(parsed.history) ? parsed.history.slice(0, 10) : [],
+      history: Array.isArray(parsed.history)
+        ? parsed.history.slice(0, HISTORY_LIMIT)
+        : [],
     };
   } catch {
     return EMPTY;
@@ -78,8 +83,15 @@ export function recordGame(entry: HistoryEntry): AppStore {
   const next: AppStore = {
     ...store,
     best: Math.max(store.best, entry.score),
-    history: [entry, ...store.history].slice(0, 10),
+    history: [entry, ...store.history].slice(0, HISTORY_LIMIT),
   };
+  commit(next);
+  return next;
+}
+
+/** Wipe the local record: every game and the all-time best, but keep the name. */
+export function clearHistory(): AppStore {
+  const next: AppStore = { ...getStoreSnapshot(), best: 0, history: [] };
   commit(next);
   return next;
 }

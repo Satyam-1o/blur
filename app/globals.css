@@ -17,11 +17,12 @@
   --color-success-soft: #e8f6ed;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
+  --color-on-accent: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-danger: #ffffff;
   --color-screen: #0c0c0d;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -43,6 +44,9 @@ html.dark {
   --color-success-soft: #0f2a1a;
   --color-danger: #ff6b5a;
   --color-danger-soft: #2a1210;
+  --color-on-accent: #1c0e04;
+  --color-on-success: #052e16;
+  --color-on-danger: #2a0a06;
   --color-screen: #050506;
 }
 
@@ -60,7 +64,7 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-on-accent);
 }
 
 @layer base {
@@ -86,7 +90,7 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {

@@ -45,7 +45,7 @@ export function Scoreboard({ players, myPid, phase, compact = false }: Scoreboar
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                    index === 0 ? "bg-accent text-white" : "bg-subtle text-muted"
+                    index === 0 ? "bg-accent text-on-accent" : "bg-subtle text-muted"
                   }`}
                 >
                   {index === 0 ? <TrophyIcon className="h-3.5 w-3.5" /> : index + 1}

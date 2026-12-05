@@ -285,7 +285,7 @@ export default function Game() {
   if (phase === "done" && result) {
     return (
       <div className="min-h-dvh">
-        <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
+        <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
           <Brand size="sm" />
           <div className="flex items-center gap-2">
             <ThemeToggle />

@@ -26,8 +26,8 @@ interface LiveResultsProps {
 }
 
 const MARK_STYLE: Record<string, string> = {
-  C: "bg-success text-white",
-  X: "bg-accent text-white",
+  C: "bg-success text-on-success",
+  X: "bg-accent text-on-accent",
   S: "bg-subtle text-muted",
 };
 
@@ -46,7 +46,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
         <Brand size="sm" />
         <div className="flex items-center gap-2">
           <ThemeToggle />
@@ -86,7 +86,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                   <div className="flex min-w-0 items-center gap-2">
                     <span
                       className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                        winner ? "bg-accent text-white" : "bg-subtle text-muted"
+                        winner ? "bg-accent text-on-accent" : "bg-subtle text-muted"
                       }`}
                     >
                       {winner ? <TrophyIcon className="h-4 w-4" /> : index + 1}

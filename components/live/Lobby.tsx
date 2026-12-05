@@ -63,7 +63,7 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
             aria-pressed={me?.ready ?? false}
             className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
               me?.ready
-                ? "bg-success text-white hover:bg-success/90"
+                ? "bg-success text-on-success hover:bg-success/90"
                 : "border border-line bg-surface text-fg hover:bg-subtle"
             }`}
           >

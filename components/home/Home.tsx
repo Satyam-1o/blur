@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/Brand";
@@ -41,7 +42,6 @@ export default function Home() {
   const [liveError, setLiveError] = useState("");
 
   const name = typedName ?? store.name;
-  const recent = useMemo(() => store.history.slice(0, 5), [store.history]);
 
   function persistName() {
     saveName(name);
@@ -118,11 +118,21 @@ export default function Home() {
         <Brand />
         <div className="flex items-center gap-2">
           {store.best > 0 && (
-            <span className="badge hidden sm:inline-flex">
+            <Link
+              href="/history"
+              className="badge hidden transition-colors hover:bg-subtle sm:inline-flex"
+              title="Your best score and game history"
+            >
               <TrophyIcon className="h-3.5 w-3.5" />
               Best {store.best.toLocaleString()}
-            </span>
+            </Link>
           )}
+          <Link
+            href="/history"
+            className="px-2 text-sm text-muted transition-colors hover:text-fg"
+          >
+            History
+          </Link>
           <a
             href="#how"
             className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:block"
@@ -324,33 +334,6 @@ export default function Home() {
             </span>
           </div>
         </section>
-
-        {recent.length > 0 && (
-          <section className="mt-12 max-w-2xl">
-            <h2 className="text-sm font-semibold">Recent games</h2>
-            <ul className="card mt-3 divide-y divide-line overflow-hidden">
-              {recent.map((entry, index) => (
-                <li
-                  key={`${entry.date}-${index}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                >
-                  <span className="text-xs text-muted">
-                    {new Date(entry.date).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                  <span className="flex-1 text-xs text-muted">
-                    {entry.correct}/{entry.total} correct
-                  </span>
-                  <span className="font-semibold tabular-nums text-accent">
-                    {entry.score.toLocaleString()} pts
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </main>
 
       <footer className="mx-auto w-full max-w-5xl px-5 pb-8 text-center text-xs leading-relaxed text-muted">

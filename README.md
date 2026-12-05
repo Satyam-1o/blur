@@ -13,7 +13,7 @@ A fast, simple movie trivia game. Each round shows a blurred movie poster that s
 - **Speed-based scoring** plus round multipliers and streak bonuses.
 - **A daily 10** — the same poster set for everyone that day.
 - **Light and dark themes** with a system-preference-aware toggle.
-- Local best score and recent games (no account needed).
+- Local best score and a dedicated game history page (stored in your browser; no account needed).
 
 ## Run it
 
