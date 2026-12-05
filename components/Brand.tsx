@@ -9,20 +9,20 @@ export function Brand({
   size?: "md" | "sm";
 }) {
   const mark = (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2">
       <span
-        className={`grid -rotate-3 place-items-center border-2 border-edge bg-flame text-paper shadow-[3px_3px_0_0_var(--color-print-shadow)] ${
-          size === "sm" ? "h-8 w-8" : "h-10 w-10"
+        className={`grid place-items-center rounded-lg bg-accent text-white ${
+          size === "sm" ? "h-7 w-7" : "h-8 w-8"
         }`}
       >
-        <ReelIcon className={size === "sm" ? "h-5 w-5" : "h-6 w-6"} />
+        <ReelIcon className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} />
       </span>
       <span
-        className={`font-display leading-none tracking-[0.02em] ${
-          size === "sm" ? "text-lg" : "text-[22px] sm:text-[25px]"
+        className={`font-semibold tracking-tight ${
+          size === "sm" ? "text-base" : "text-lg"
         }`}
       >
-        BLUR<span className="text-flame">.</span>
+        Blur<span className="text-accent">.</span>
       </span>
     </span>
   );

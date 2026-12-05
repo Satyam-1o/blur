@@ -91,11 +91,7 @@ export default function Game() {
   const timeLimit = roundTimeMs(roundIndex);
 
   const resolveRound = useCallback(
-    (
-      status: RoundStatus,
-      remainingMs: number,
-      extra?: { guess?: string },
-    ) => {
+    (status: RoundStatus, remainingMs: number, extra?: { guess?: string }) => {
       if (!game || !movie) return;
       if (resolvedRef.current === roundIndex) return;
       resolvedRef.current = roundIndex;
@@ -128,12 +124,7 @@ export default function Game() {
       setResults(resultsRef.current);
       setScore(scoreRef.current);
       setStreak(nextStreak);
-      setReveal({
-        status,
-        points,
-        movie,
-        guess: extra?.guess,
-      });
+      setReveal({ status, points, movie, guess: extra?.guess });
       setPhase("reveal");
     },
     [game, movie, roundIndex],
@@ -272,24 +263,18 @@ export default function Game() {
 
   if (!valid || !game || !movie) {
     return (
-      <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 text-center">
-        <div className="paper-grain" aria-hidden />
+      <div className="flex min-h-dvh flex-col items-center justify-center px-5 text-center">
         <Brand />
-        <div className="mt-8 max-w-md border-2 border-edge bg-paper-2 p-6 shadow-print">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-flame">
-            Reel not found
-          </div>
-          <h1 className="mt-2 font-display text-4xl uppercase leading-none">
+        <div className="card mt-8 max-w-md p-6">
+          <div className="text-sm font-medium text-accent">Reel not found</div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
             This screening is empty.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            The link is missing a poster reel. Ask your friend for a fresh challenge link, or
-            start one of your own.
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            The link is missing a poster reel. Ask your friend for a fresh challenge link,
+            or start one of your own.
           </p>
-          <Link
-            href="/"
-            className="btn-press mt-5 inline-flex items-center justify-center border-2 border-edge bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm"
-          >
+          <Link href="/" className="btn-secondary mt-5">
             Back to the box office
           </Link>
         </div>
@@ -299,21 +284,17 @@ export default function Game() {
 
   if (phase === "done" && result) {
     return (
-      <div className="relative min-h-dvh">
-        <div className="paper-grain" aria-hidden />
+      <div className="min-h-dvh">
         <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
           <Brand size="sm" />
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link
-              href="/"
-              className="border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
-            >
+            <Link href="/" className="btn-secondary btn-sm">
               Box office
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-5 pb-14">
+        <main className="mx-auto w-full max-w-4xl px-5 pb-14">
           <Results
             result={result}
             roundResults={results}
@@ -332,36 +313,32 @@ export default function Game() {
   const progress = phase === "reveal" ? 1 : Math.min(1, Math.max(0, 1 - remaining / timeLimit));
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
-      <div className="paper-grain" aria-hidden />
-
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-5">
+    <div className="flex min-h-dvh flex-col">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-5">
         <Brand size="sm" />
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           {rival && (
-            <span className="hidden items-center gap-1.5 border-2 border-edge bg-butter px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm sm:inline-flex">
+            <span className="badge hidden sm:inline-flex">
               <UsersIcon className="h-3 w-3" />
               vs {rival.name}
             </span>
           )}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 border-2 border-edge bg-paper px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper"
-          >
-            <XIcon className="h-3 w-3" />
+          <ThemeToggle />
+          <Link href="/" className="btn-secondary btn-sm">
+            <XIcon className="h-3.5 w-3.5" />
             Quit
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-5">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-12">
         {rival && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 border-2 border-edge bg-butter px-3 py-2 shadow-print-sm">
-            <UsersIcon className="h-4 w-4 shrink-0" />
-            <p className="font-mono text-[10px] font-bold uppercase leading-relaxed tracking-[0.06em]">
-              {rival.name} scored {rival.score.toLocaleString()} on this reel.
-              <span className="text-ink-soft"> Beat it.</span>
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-accent/20 bg-accent-soft px-4 py-3 text-sm">
+            <UsersIcon className="h-4 w-4 shrink-0 text-accent" />
+            <p>
+              <span className="font-semibold">{rival.name}</span> scored{" "}
+              {rival.score.toLocaleString()} on this reel.{" "}
+              <span className="text-muted">Beat it.</span>
             </p>
           </div>
         )}
@@ -376,18 +353,10 @@ export default function Game() {
           timeLimitMs={timeLimit}
         />
 
-        <div className="mt-4 grid gap-5 sm:mt-5 lg:grid-cols-[minmax(0,350px)_1fr] lg:items-start lg:gap-6">
-          <div className="relative isolate mx-auto w-full max-w-[190px] sm:max-w-[220px] lg:sticky lg:top-4 lg:mx-0 lg:max-w-none">
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 translate-x-2 translate-y-2 bg-cobalt sm:translate-x-2.5 sm:translate-y-2.5"
-            />
-            <div className="relative z-10 border-2 border-edge bg-paper p-1.5 shadow-print-sm sm:p-2">
-              <div className="mb-1.5 hidden items-center justify-between font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft sm:flex">
-                <span>Frame {String(roundIndex + 1).padStart(3, "0")}</span>
-                <span>4 choices</span>
-              </div>
-              <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
+        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,320px)_1fr] lg:items-start">
+          <div className="mx-auto w-full max-w-[220px] lg:sticky lg:top-6 lg:mx-0 lg:max-w-none">
+            <div className="card overflow-hidden p-2">
+              <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-screen">
                 <Poster
                   posterPath={movie.poster_path}
                   title={movie.title}
@@ -400,64 +369,50 @@ export default function Game() {
                     setImageReady(true);
                   }}
                 />
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-around bg-ink py-1">
-                  {Array.from({ length: 7 }).map((_, index) => (
-                    <span key={index} className="h-1.5 w-2.5 bg-paper/90" />
-                  ))}
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-around bg-ink py-1">
-                  {Array.from({ length: 7 }).map((_, index) => (
-                    <span key={index} className="h-1.5 w-2.5 bg-paper/90" />
-                  ))}
-                </div>
                 {!imageReady && (
-                  <div className="absolute inset-0 grid place-items-center bg-screen/50">
-                    <span className="border-2 border-paper/70 bg-ink/80 px-2 py-1 text-center font-mono text-[8px] uppercase tracking-[0.12em] text-paper sm:text-[9px]">
+                  <div className="absolute inset-0 grid place-items-center bg-screen/40">
+                    <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg">
                       Loading
                     </span>
                   </div>
                 )}
-              </div>
-              <div className="mt-1.5 hidden items-center justify-between font-mono text-[8px] uppercase tracking-[0.12em] text-ink-soft sm:flex">
-                <span>
-                  {phase === "reveal"
-                    ? `${movie.year} · ${movie.genres[0] ?? "film"}`
-                    : "Title withheld"}
-                </span>
-                <span>
-                  {imageError ? "Print missing" : phase === "reveal" ? "Developed" : "Sharpening"}
+                <span className="badge absolute left-2 top-2 border-transparent bg-surface/90 text-fg backdrop-blur">
+                  Round {roundIndex + 1}
                 </span>
               </div>
+            </div>
+            <div className="mt-2 flex items-center justify-between px-1 text-xs text-muted">
+              <span>
+                {phase === "reveal"
+                  ? `${movie.year} · ${movie.genres[0] ?? "film"}`
+                  : "Title hidden"}
+              </span>
+              <span>
+                {imageError ? "Poster missing" : phase === "reveal" ? "Revealed" : "Sharpening"}
+              </span>
             </div>
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <h1 className="font-display text-3xl uppercase leading-none tracking-[0.01em] sm:text-4xl">
-                  Which film?
-                </h1>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                  Pick the film. The blur lifts as time runs out.
-                </p>
-              </div>
-              <span className="hidden shrink-0 border-2 border-edge bg-paper-2 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] sm:block">
-                Round {roundIndex + 1}
-              </span>
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                {phase === "reveal" ? "The answer" : "Which film?"}
+              </h1>
+              <p className="mt-1 text-sm text-muted">
+                {phase === "reveal"
+                  ? "Here is the film behind the blur."
+                  : "Pick the film. The blur lifts as time runs out."}
+              </p>
             </div>
 
             {imageError ? (
-              <div className="border-2 border-bad bg-bad/10 p-4 shadow-print-sm">
-                <p className="font-display text-xl uppercase text-bad">The print is missing.</p>
-                <p className="mt-1 text-sm text-ink-soft">
-                  This poster could not load, so the round is a free pass.
+              <div className="rounded-2xl border border-danger/30 bg-danger-soft p-5">
+                <p className="font-semibold text-danger">The poster is missing.</p>
+                <p className="mt-1 text-sm text-muted">
+                  This round is a free pass — no skip token spent.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleFreeSkip}
-                  className="btn-press mt-3 border-2 border-edge bg-paper px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
-                >
-                  Skip it — no token spent
+                <button type="button" onClick={handleFreeSkip} className="btn-secondary btn-sm mt-4">
+                  Skip this round
                 </button>
               </div>
             ) : phase === "playing" ? (
@@ -481,23 +436,23 @@ export default function Game() {
             )}
 
             {phase === "playing" && !imageError && (
-              <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-edge/30 pt-3">
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <button
                   type="button"
                   onClick={handleSkip}
                   disabled={skipsLeft <= 0}
-                  className="btn-press inline-flex items-center gap-2 border-2 border-edge bg-paper px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm transition-colors hover:bg-flame hover:text-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink"
+                  className="btn-ghost btn-sm"
                 >
                   <SkipIcon className="h-3.5 w-3.5" />
                   Burn a skip
-                  <span className="text-ink-soft">({skipsLeft} left)</span>
+                  <span className="text-muted">({skipsLeft} left)</span>
                 </button>
                 <div className="flex items-center gap-1.5" aria-hidden>
                   {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
                     <span
                       key={index}
-                      className={`h-2.5 w-2.5 border-2 border-edge ${
-                        index < skipsLeft ? "bg-butter" : "bg-ink/15"
+                      className={`h-1.5 w-5 rounded-full ${
+                        index < skipsLeft ? "bg-accent" : "bg-line"
                       }`}
                     />
                   ))}

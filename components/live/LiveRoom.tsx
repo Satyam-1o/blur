@@ -61,7 +61,7 @@ export default function LiveRoom() {
           setError(data.error ?? "Could not join this match.");
         }
       } catch {
-        setError("Could not reach the projector.");
+        setError("Could not reach the server.");
       } finally {
         setBusy(false);
       }
@@ -101,7 +101,7 @@ export default function LiveRoom() {
         <Notice
           eyebrow="Live match"
           title="No room code."
-          body="Open the invite link you were sent, or start a live match from the box office."
+          body="Open the invite link you were sent, or start a live match from the home screen."
         />
       </Centered>
     );
@@ -130,7 +130,7 @@ export default function LiveRoom() {
   if (!state) {
     return (
       <Centered>
-        <div className="border-2 border-edge bg-paper-2 px-5 py-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
+        <div className="card px-5 py-4 text-sm text-muted">
           Connecting to room {roomId}…
         </div>
       </Centered>
@@ -186,13 +186,12 @@ export default function LiveRoom() {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh flex-col">
-      <div className="paper-grain" aria-hidden />
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+    <div className="flex min-h-dvh flex-col">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
         <Brand />
         <ThemeToggle />
       </header>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 pb-16">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-5 pb-16">
         {children}
       </main>
     </div>
@@ -201,23 +200,18 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function Notice({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
   return (
-    <div className="w-full max-w-md border-2 border-edge bg-paper-2 p-6 text-center shadow-print">
-      <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-flame">
-        {eyebrow}
-      </div>
-      <h1 className="mt-2 font-display text-3xl uppercase leading-none">{title}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-ink-soft">{body}</p>
+    <div className="card w-full max-w-md p-6 text-center">
+      <div className="text-sm font-medium text-accent">{eyebrow}</div>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted">{body}</p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Link
-          href="/"
-          className="btn-press flex flex-1 items-center justify-center border-2 border-edge bg-butter px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm"
-        >
-          Box office
+        <Link href="/" className="btn-secondary flex-1">
+          Home
         </Link>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="btn-press flex flex-1 items-center justify-center border-2 border-edge bg-paper px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] shadow-print-sm hover:bg-paper-2"
+          className="btn-primary flex-1"
         >
           Try again
         </button>

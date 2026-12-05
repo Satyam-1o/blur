@@ -1,39 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Archivo, Space_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const anton = Anton({
-  weight: "400",
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-anton",
-  display: "swap",
-});
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const spaceMono = Space_Mono({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-space-mono",
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Blur — Name the film through the blur",
   description:
-    "A fast movie-poster trivia game. Name the film from a progressively sharpening blur, beat the shrinking clock, and send the challenge to your friends.",
+    "A fast movie-poster trivia game. Pick the film from four choices, beat the shrinking clock, and send the challenge to your friends.",
   applicationName: "Blur",
   keywords: ["movie trivia", "film quiz", "movie poster game", "party game"],
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -46,9 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${anton.variable} ${archivo.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${inter.variable} h-full`}
     >
-      <body className="flex min-h-dvh flex-col">
+      <body className="min-h-dvh bg-bg text-fg antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
       </body>

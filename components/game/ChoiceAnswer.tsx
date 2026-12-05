@@ -12,7 +12,7 @@ const LETTERS = ["A", "B", "C", "D"];
 
 export function ChoiceAnswer({ choices, disabled, onPick }: ChoiceAnswerProps) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid gap-2.5 sm:grid-cols-2">
       {choices.map((movie, index) => (
         <button
           key={movie.id}
@@ -20,18 +20,16 @@ export function ChoiceAnswer({ choices, disabled, onPick }: ChoiceAnswerProps) {
           data-choice-id={movie.id}
           disabled={disabled}
           onClick={() => onPick(movie)}
-          className="btn-press flex items-center gap-2.5 border-2 border-edge bg-paper px-3 py-3 text-left text-ink shadow-print-sm transition-colors hover:bg-butter disabled:cursor-default disabled:shadow-none"
+          className="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40 hover:bg-accent-soft/50 disabled:cursor-default disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface"
         >
-          <span className="grid h-7 w-7 shrink-0 place-items-center border-2 border-edge bg-paper-2 font-mono text-xs font-bold">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-subtle text-xs font-semibold text-muted transition-colors group-hover:bg-accent group-hover:text-white group-disabled:group-hover:bg-subtle group-disabled:group-hover:text-muted">
             {LETTERS[index]}
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-display text-lg uppercase leading-tight tracking-[0.01em]">
+            <span className="block truncate text-sm font-semibold leading-tight text-fg">
               {movie.title}
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
-              {movie.year}
-            </span>
+            <span className="text-xs text-muted">{movie.year}</span>
           </span>
         </button>
       ))}

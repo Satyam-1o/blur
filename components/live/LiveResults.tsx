@@ -26,9 +26,9 @@ interface LiveResultsProps {
 }
 
 const MARK_STYLE: Record<string, string> = {
-  C: "bg-good text-paper",
-  X: "bg-flame text-paper",
-  S: "bg-paper-3 text-ink",
+  C: "bg-success text-white",
+  X: "bg-accent text-white",
+  S: "bg-subtle text-muted",
 };
 
 export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: LiveResultsProps) {
@@ -45,35 +45,30 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
     : [];
 
   return (
-    <div className="relative min-h-dvh">
-      <div className="paper-grain" aria-hidden />
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-4 sm:px-5">
+    <div className="min-h-dvh">
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-5">
         <Brand size="sm" />
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link
-            href="/"
-            onClick={onExit}
-            className="border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm transition-colors hover:bg-butter"
-          >
-            Box office
+          <Link href="/" onClick={onExit} className="btn-secondary btn-sm">
+            Home
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl px-4 pb-14 sm:px-5">
-        <div className="animate-rise">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
+      <main className="mx-auto w-full max-w-4xl px-5 pb-14">
+        <div className="animate-fade-in">
+          <div className="text-sm text-muted">
             Live match · final scorecard · room {state.id}
           </div>
-          <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
             {tie ? "A dead heat." : iWon ? "You take it." : `${winners[0]?.name ?? "Rival"} takes it.`}
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
             {tie
               ? "Same score, same reel. Someone has to break the tie."
               : iWon
-                ? "Clean screening. Send the rematch and defend it."
+                ? "Clean run. Send the rematch and defend it."
                 : "The blur won this time. Run it back."}
           </p>
         </div>
@@ -85,29 +80,27 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
             return (
               <article
                 key={player.pid}
-                className={`border-2 border-edge p-4 shadow-print-sm ${
-                  mine ? "bg-butter" : "bg-paper"
-                }`}
+                className={`card p-4 ${mine ? "border-accent/30 bg-accent-soft" : ""}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`grid h-7 w-7 place-items-center border-2 border-edge font-mono text-xs font-bold ${
-                        winner ? "bg-flame text-paper" : "bg-paper-2"
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
+                        winner ? "bg-accent text-white" : "bg-subtle text-muted"
                       }`}
                     >
                       {winner ? <TrophyIcon className="h-4 w-4" /> : index + 1}
                     </span>
-                    <span className="font-display text-xl uppercase leading-none">
+                    <span className="truncate text-base font-semibold">
                       {player.name}
-                      {mine && <span className="font-mono text-[9px] text-flame"> you</span>}
+                      {mine && <span className="text-xs font-medium text-accent"> you</span>}
                     </span>
                   </div>
-                  <div className="text-right font-display text-3xl leading-none tabular-nums">
+                  <div className="text-right text-2xl font-semibold tabular-nums">
                     {player.score.toLocaleString()}
                   </div>
                 </div>
-                <div className="mt-3 flex items-center gap-3 border-t-2 border-dashed border-edge/25 pt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft">
+                <div className="mt-3 flex items-center gap-3 border-t border-line pt-2 text-xs text-muted">
                   <span className="inline-flex items-center gap-1">
                     <CheckIcon className="h-3 w-3" /> {player.correct}/{state.rounds}
                   </span>
@@ -124,28 +117,26 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
         </section>
 
         {rounds.length > 0 && (
-          <section className="mt-7">
-            <div className="flex items-end justify-between border-b-2 border-edge pb-2">
-              <h2 className="font-display text-2xl uppercase tracking-[0.01em]">The reel, developed</h2>
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-soft">
-                {state.rounds} posters
-              </span>
+          <section className="mt-8">
+            <div className="flex items-end justify-between border-b border-line pb-2">
+              <h2 className="text-lg font-semibold tracking-tight">The reel</h2>
+              <span className="text-xs text-muted">{state.rounds} posters</span>
             </div>
 
-            <div className="mt-3 overflow-x-auto border-2 border-edge bg-paper shadow-print-sm">
+            <div className="card mt-3 overflow-x-auto">
               <table className="w-full min-w-[34rem] border-collapse text-left">
                 <thead>
-                  <tr className="border-b-2 border-edge bg-ink text-paper">
-                    <th className="px-2 py-2 font-mono text-[8px] font-bold uppercase tracking-[0.12em]">
+                  <tr className="border-b border-line bg-subtle">
+                    <th className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                       Round
                     </th>
-                    <th className="px-2 py-2 font-mono text-[8px] font-bold uppercase tracking-[0.12em]">
+                    <th className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                       Film
                     </th>
                     {state.players.map((player) => (
                       <th
                         key={player.pid}
-                        className="px-2 py-2 text-center font-mono text-[8px] font-bold uppercase tracking-[0.1em]"
+                        className="px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted"
                       >
                         {player.name}
                       </th>
@@ -156,25 +147,25 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                   {rounds.map((round) => {
                     const movie = MOVIE_BY_ID.get(round.movieId);
                     return (
-                      <tr key={round.roundIndex} className="border-b-2 border-dashed border-edge/25 last:border-b-0">
-                        <td className="px-2 py-1.5 font-mono text-[10px] tabular-nums text-ink-soft">
+                      <tr key={round.roundIndex} className="border-b border-line last:border-b-0">
+                        <td className="px-3 py-2 text-xs tabular-nums text-muted">
                           {String(round.roundIndex + 1).padStart(2, "0")}
                         </td>
-                        <td className="px-2 py-1.5">
+                        <td className="px-3 py-2">
                           <div className="flex items-center gap-2">
                             {movie && (
                               <img
                                 src={posterUrl(movie.poster_path, "w342")}
                                 alt=""
                                 loading="lazy"
-                                className="h-12 w-8 shrink-0 border border-edge/30 object-cover"
+                                className="h-12 w-8 shrink-0 rounded object-cover"
                               />
                             )}
                             <span className="min-w-0">
-                              <span className="block truncate font-display text-sm uppercase leading-tight">
+                              <span className="block truncate text-sm font-medium leading-tight">
                                 {movie?.title ?? "Unknown film"}
                               </span>
-                              <span className="font-mono text-[8px] uppercase tracking-[0.06em] text-ink-soft">
+                              <span className="text-xs text-muted">
                                 {movie?.year ?? ""}
                               </span>
                             </span>
@@ -192,10 +183,10 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                                 ? "S"
                                 : "X";
                           return (
-                            <td key={player.pid} className="px-2 py-1.5 text-center">
+                            <td key={player.pid} className="px-3 py-2 text-center">
                               <span
-                                className={`inline-grid h-5 w-5 place-items-center border border-edge font-mono text-[9px] font-bold ${
-                                  MARK_STYLE[mark] ?? "bg-paper text-ink-soft"
+                                className={`inline-grid h-5 w-5 place-items-center rounded text-[10px] font-semibold ${
+                                  MARK_STYLE[mark] ?? "bg-subtle text-muted"
                                 }`}
                                 title={entry ? `${entry.status} · +${entry.points}` : "no answer"}
                               >
@@ -214,7 +205,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
         )}
 
         {error && (
-          <p className="mt-4 text-center text-xs font-semibold text-bad" role="alert">
+          <p className="mt-4 text-center text-sm text-danger" role="alert">
             {error}
           </p>
         )}
@@ -225,21 +216,18 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
               type="button"
               onClick={onRematch}
               disabled={busy}
-              className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print-sm disabled:opacity-50"
+              className="btn-primary flex-1 py-3"
             >
               <ArrowRightIcon className="h-4 w-4" />
               Run it back
             </button>
           ) : (
-            <div className="flex flex-1 items-center justify-center border-2 border-dashed border-edge/40 px-4 py-3.5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-              Waiting for {state.players.find((player) => player.isHost)?.name ?? "the host"} to run it back
+            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-line px-4 py-3 text-center text-sm text-muted">
+              Waiting for {state.players.find((player) => player.isHost)?.name ?? "the host"} to
+              run it back
             </div>
           )}
-          <Link
-            href="/"
-            onClick={onExit}
-            className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-paper px-5 py-3.5 font-display text-lg uppercase tracking-[0.04em] shadow-print-sm hover:bg-paper-2"
-          >
+          <Link href="/" onClick={onExit} className="btn-secondary flex-1 py-3">
             <UsersIcon className="h-4 w-4" />
             New match
           </Link>

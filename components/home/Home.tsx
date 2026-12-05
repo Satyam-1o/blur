@@ -87,7 +87,7 @@ export default function Home() {
         setLiveError("Could not open a live room. Try again.");
       }
     } catch {
-      setLiveError("Could not reach the projector. Try again.");
+      setLiveError("Could not reach the server. Try again.");
     } finally {
       setCreatingLive(false);
     }
@@ -113,21 +113,19 @@ export default function Home() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
-      <div className="paper-grain" aria-hidden />
-
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5">
+    <div className="min-h-dvh">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 py-5">
         <Brand />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {store.best > 0 && (
-            <div className="hidden items-center gap-2 border-2 border-edge bg-butter px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm sm:flex">
+            <span className="badge hidden sm:inline-flex">
               <TrophyIcon className="h-3.5 w-3.5" />
-              Best&nbsp;{store.best.toLocaleString()}
-            </div>
+              Best {store.best.toLocaleString()}
+            </span>
           )}
           <a
             href="#how"
-            className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] underline decoration-edge/30 decoration-2 underline-offset-4 hover:text-flame hover:decoration-flame"
+            className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:block"
           >
             How it works
           </a>
@@ -135,126 +133,104 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
-        <section className="grid items-center gap-12 pt-3 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16 lg:pt-8">
-          <div className="relative z-10">
-            <div className="animate-rise inline-flex -rotate-2 items-center gap-2 border-2 border-edge bg-butter px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-print-sm">
-              <SparkIcon className="h-3.5 w-3.5 text-flame" />
-              Movie quiz · three skips · no mercy
-            </div>
-
-            <h1 className="animate-rise-2 mt-5 font-display text-[clamp(4rem,10vw,7.8rem)] uppercase leading-[0.82] tracking-[-0.015em]">
-              Name
-              <br />
-              the film<span className="text-flame">.</span>
-              <br />
-              <span className="text-[0.55em] leading-none">Beat the blur.</span>
+      <main className="mx-auto w-full max-w-5xl px-5 pb-20">
+        <section className="grid items-start gap-10 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-12">
+          <div className="animate-fade-in">
+            <p className="text-sm font-medium text-accent">Movie poster trivia</p>
+            <h1 className="mt-3 max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Name the film behind the blur.
             </h1>
-
-            <p className="animate-rise-3 mt-6 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-base">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
               Every round opens with a blurred poster. It sharpens as the clock
-              drains — so the earlier you name the film, the more points you bank.
+              drains — pick the right film from four choices before time runs out.
             </p>
 
-            <div className="animate-rise-3 mt-7 max-w-xl border-2 border-edge bg-paper-2 p-4 shadow-print sm:p-5">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <label htmlFor="player-name" className="block flex-1">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-                    Playing as
-                  </span>
-                  <input
-                    id="player-name"
-                    value={name}
-                    onChange={(event) => setTypedName(event.target.value)}
-                    onBlur={persistName}
-                    maxLength={24}
-                    placeholder="YOUR NAME"
-                    autoComplete="nickname"
-                    className="mt-1 w-full border-b-2 border-edge bg-transparent pb-1 font-display text-2xl uppercase tracking-wide text-ink placeholder:text-ink/25 focus:border-flame focus:outline-none"
-                  />
-                </label>
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
-                  No signup
-                </span>
-              </div>
+            <div className="card mt-8 p-5 sm:p-6">
+              <label htmlFor="player-name" className="block">
+                <span className="label">Playing as</span>
+                <input
+                  id="player-name"
+                  value={name}
+                  onChange={(event) => setTypedName(event.target.value)}
+                  onBlur={persistName}
+                  maxLength={24}
+                  placeholder="Your name"
+                  autoComplete="nickname"
+                  className="input mt-2"
+                />
+              </label>
 
               <div className="mt-5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-                  Reel length
-                </span>
-                <div className="mt-1.5 grid max-w-xs grid-cols-3 gap-1.5">
+                <span className="label">Reel length</span>
+                <div className="mt-2 flex gap-1 rounded-xl bg-subtle p-1">
                   {ROUND_OPTIONS.map((option) => (
-                    <ChoiceButton
+                    <button
                       key={option}
-                      active={rounds === option}
+                      type="button"
                       onClick={() => setRounds(option)}
+                      aria-pressed={rounds === option}
+                      className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        rounds === option
+                          ? "bg-surface text-fg shadow-sm"
+                          : "text-muted hover:text-fg"
+                      }`}
                     >
-                      {option}
-                    </ChoiceButton>
+                      {option} posters
+                    </button>
                   ))}
                 </div>
               </div>
 
               <div className="mt-5 flex flex-col gap-2.5">
-                <button
-                  type="button"
-                  onClick={startSolo}
-                  className="btn-press flex w-full items-center justify-center gap-2 border-2 border-edge bg-flame px-5 py-3.5 font-display text-xl uppercase tracking-[0.04em] text-paper shadow-print"
-                >
-                  <PlayIcon className="h-5 w-5" />
+                <button type="button" onClick={startSolo} className="btn-primary w-full py-3">
+                  <PlayIcon className="h-4 w-4" />
                   Start the reel
                 </button>
-                <div className="flex flex-col gap-2.5 sm:flex-row">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={startLive}
                     disabled={creatingLive}
                     title="Same poster, same clock, live head-to-head"
-                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-cobalt px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-paper shadow-print disabled:cursor-wait disabled:opacity-60"
+                    className="btn-secondary"
                   >
                     <BoltIcon className="h-4 w-4" />
-                    {creatingLive ? "Opening room…" : "Live match"}
+                    {creatingLive ? "Opening…" : "Live match"}
                   </button>
                   <button
                     type="button"
                     onClick={startChallenge}
                     title="Play first, then send your score link"
-                    className="btn-press flex flex-1 items-center justify-center gap-2 border-2 border-edge bg-butter px-5 py-3 font-display text-lg uppercase tracking-[0.04em] text-ink shadow-print"
+                    className="btn-secondary"
                   >
                     <UsersIcon className="h-4 w-4" />
                     Challenge a friend
                   </button>
                 </div>
                 {liveError && (
-                  <p className="text-xs font-semibold text-bad" role="alert">
+                  <p className="text-sm text-danger" role="alert">
                     {liveError}
                   </p>
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={startDaily}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] underline decoration-2 underline-offset-4 hover:text-flame"
-                >
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onClick={startDaily} className="btn-ghost btn-sm">
                   <SparkIcon className="h-3.5 w-3.5" />
                   Play today&apos;s 10
                 </button>
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft">
-                  Four choices · {rounds} posters
-                </p>
+                <p className="text-xs text-muted">Four choices · {rounds} posters</p>
               </div>
 
-              <div className="mt-4 border-t-2 border-dashed border-edge/30 pt-3">
+              <div className="mt-5 border-t border-line pt-4">
                 <label
                   htmlFor="join-code"
-                  className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft"
+                  className="label flex items-center gap-1.5"
                 >
                   <LinkIcon className="h-3.5 w-3.5" />
                   Got a challenge link or room code?
                 </label>
-                <div className="flex gap-2">
+                <div className="mt-2 flex gap-2">
                   <input
                     id="join-code"
                     value={joinValue}
@@ -266,18 +242,18 @@ export default function Home() {
                       if (event.key === "Enter") joinChallenge();
                     }}
                     placeholder="Paste it here"
-                    className="min-w-0 flex-1 border-2 border-edge bg-paper px-3 py-2 font-mono text-xs text-ink placeholder:font-sans placeholder:text-ink/40 focus:border-cobalt focus:outline-none"
+                    className="input"
                   />
                   <button
                     type="button"
                     onClick={joinChallenge}
-                    className="btn-press shrink-0 border-2 border-edge bg-ink px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-paper"
+                    className="btn-secondary shrink-0"
                   >
                     Open
                   </button>
                 </div>
                 {joinError && (
-                  <p className="mt-1.5 text-xs font-semibold text-bad" role="alert">
+                  <p className="mt-2 text-sm text-danger" role="alert">
                     {joinError}
                   </p>
                 )}
@@ -285,22 +261,9 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Poster on the wall */}
-          <div className="relative isolate mx-auto w-[min(86vw,390px)] py-4 lg:mx-0 lg:justify-self-end">
-            <div
-              aria-hidden
-              className="absolute inset-2 -z-10 translate-x-5 translate-y-5 bg-cobalt"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-2 -z-10 -translate-x-3 -translate-y-3 rotate-[-2.5deg] border-2 border-edge bg-butter"
-            />
-            <div className="relative z-10 rotate-[1.2deg] border-[3px] border-edge bg-paper p-3 shadow-[10px_10px_0_0_var(--color-print-shadow)]">
-              <div className="mb-2 flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-[0.16em]">
-                <span>Frame 001</span>
-                <span>?? / 250</span>
-              </div>
-              <div className="relative aspect-[2/3] overflow-hidden border-2 border-edge bg-screen">
+          <div className="lg:pt-10">
+            <div className="card overflow-hidden p-3">
+              <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-screen">
                 <Poster
                   posterPath={HERO_MOVIE.poster_path}
                   title={HERO_MOVIE.title}
@@ -308,62 +271,36 @@ export default function Home() {
                   revealed={peek}
                   eager
                 />
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-around bg-ink py-1">
-                  {Array.from({ length: 9 }).map((_, index) => (
-                    <span key={index} className="h-1.5 w-2.5 bg-paper/90" />
-                  ))}
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-around bg-ink py-1">
-                  {Array.from({ length: 9 }).map((_, index) => (
-                    <span key={index} className="h-1.5 w-2.5 bg-paper/90" />
-                  ))}
-                </div>
-                <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <span className="grid h-20 w-20 rotate-[-8deg] place-items-center rounded-full border-2 border-paper/80 bg-ink/45 font-display text-5xl text-paper backdrop-blur-[1px]">
-                    ?
-                  </span>
-                </div>
+                <span className="badge absolute left-3 top-3 border-transparent bg-surface/90 text-fg backdrop-blur">
+                  Preview
+                </span>
               </div>
-              <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-ink-soft">
-                <span>35mm · color</span>
-                <span>{peek ? HERO_MOVIE.year : "NO PEEKING"}</span>
+              <div className="flex items-center justify-between gap-3 px-1 pt-3">
+                <span className="text-sm text-muted">
+                  {peek ? HERO_MOVIE.year : "Can you name it?"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPeek((value) => !value)}
+                  className="btn-secondary btn-sm"
+                  aria-pressed={peek}
+                >
+                  <EyeIcon className="h-3.5 w-3.5" />
+                  {peek ? "Hide" : "Peek"}
+                </button>
               </div>
             </div>
-
-            <div className="absolute -right-2 top-16 z-20 rotate-6 border-2 border-edge bg-flame px-3 py-1.5 font-display text-xl text-paper shadow-print-sm">
-              22 SEC
-            </div>
-            <div className="absolute -left-3 bottom-24 z-20 -rotate-6 border-2 border-edge bg-paper px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] shadow-print-sm">
-              3 skips
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPeek((value) => !value)}
-              className="btn-press relative z-10 mx-auto mt-4 flex w-fit items-center gap-1.5 whitespace-nowrap border-2 border-edge bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] shadow-print-sm hover:bg-butter"
-              aria-pressed={peek}
-            >
-              <EyeIcon className="h-3.5 w-3.5" />
-              {peek ? "Put the blur back" : "Peek at the poster"}
-            </button>
           </div>
         </section>
 
-        {/* Rules */}
-        <section id="how" className="mt-20 scroll-mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-edge pb-3">
-            <h2 className="font-display text-3xl uppercase tracking-[0.01em] sm:text-4xl">
-              How the game works
-            </h2>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
-              No app · no download · just posters
-            </p>
-          </div>
-          <div className="grid border-b-2 border-edge sm:grid-cols-3 sm:divide-x-2 sm:divide-edge">
+        <section id="how" className="mt-20 scroll-mt-6 border-t border-line pt-10">
+          <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
+          <p className="mt-1 text-sm text-muted">No download. No signup. Just posters.</p>
+          <div className="mt-7 grid gap-7 sm:grid-cols-3">
             <Rule
               number="01"
               icon={<EyeIcon className="h-4 w-4" />}
-              title="The poster starts foggy"
+              title="The poster starts blurred"
               text="Each round opens with a heavily blurred poster. It sharpens as the seconds drain, but the clock is always faster."
             />
             <Rule
@@ -376,10 +313,10 @@ export default function Home() {
               number="03"
               icon={<BoltIcon className="h-4 w-4" />}
               title="Speed is the whole game"
-              text="Name it early to bank more points. Chain correct answers for a streak bonus, and spend your three skips wisely."
+              text="Answer early to bank more points. Chain correct answers for a streak bonus, and spend your three skips wisely."
             />
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>Four choices per poster — pick the film before the clock runs out.</span>
             <span className="inline-flex items-center gap-1.5">
               <SkipIcon className="h-3.5 w-3.5" />
@@ -390,26 +327,23 @@ export default function Home() {
 
         {recent.length > 0 && (
           <section className="mt-12 max-w-2xl">
-            <h2 className="mb-2 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-              <TrophyIcon className="h-3.5 w-3.5" />
-              From your notebook
-            </h2>
-            <ul className="border-2 border-edge bg-paper-2 shadow-print-sm">
+            <h2 className="text-sm font-semibold">Recent games</h2>
+            <ul className="card mt-3 divide-y divide-line overflow-hidden">
               {recent.map((entry, index) => (
                 <li
                   key={`${entry.date}-${index}`}
-                  className="flex items-center justify-between gap-3 border-b-2 border-dashed border-edge/25 px-3 py-2.5 text-sm last:border-b-0"
+                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                 >
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft">
+                  <span className="text-xs text-muted">
                     {new Date(entry.date).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                     })}
                   </span>
-                  <span className="flex-1 text-xs text-ink-soft">
+                  <span className="flex-1 text-xs text-muted">
                     {entry.correct}/{entry.total} correct
                   </span>
-                  <span className="font-mono text-sm font-bold text-flame">
+                  <span className="font-semibold tabular-nums text-accent">
                     {entry.score.toLocaleString()} pts
                   </span>
                 </li>
@@ -419,11 +353,11 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl px-5 pb-8 text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-ink-soft/80">
+      <footer className="mx-auto w-full max-w-5xl px-5 pb-8 text-center text-xs leading-relaxed text-muted">
         <p className="mb-1">
           This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>
-        <p>Poster artwork © their respective studios. Built for people who argue about films.</p>
+        <p>Poster artwork © their respective studios.</p>
       </footer>
     </div>
   );
@@ -462,31 +396,6 @@ function extractLiveCode(input: string): string {
   return /^[A-Za-z0-9]{4,8}$/.test(value) ? value.toUpperCase() : "";
 }
 
-function ChoiceButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`border-2 border-edge px-2 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
-        active
-          ? "bg-ink text-paper"
-          : "bg-paper text-ink-soft hover:bg-butter hover:text-ink"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 function Rule({
   number,
   icon,
@@ -499,15 +408,15 @@ function Rule({
   text: string;
 }) {
   return (
-    <article className="relative border-b-2 border-edge px-1 py-5 last:border-b-0 sm:border-b-0 sm:px-5 sm:py-6 first:sm:pl-0 last:sm:pr-0">
-      <div className="flex items-start justify-between">
-        <span className="font-display text-5xl leading-none text-flame">{number}</span>
-        <span className="grid h-8 w-8 place-items-center border-2 border-edge bg-paper-2">
+    <article>
+      <div className="flex items-center gap-2">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent">
           {icon}
         </span>
+        <span className="text-xs font-semibold text-muted">{number}</span>
       </div>
-      <h3 className="mt-3 font-display text-xl uppercase tracking-[0.01em]">{title}</h3>
-      <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-soft">{text}</p>
+      <h3 className="mt-3 text-base font-semibold">{title}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
     </article>
   );
 }

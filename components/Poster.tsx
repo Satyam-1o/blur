@@ -60,14 +60,12 @@ export function Poster({
 
   return (
     <div className={`relative h-full w-full overflow-hidden bg-screen ${className}`}>
-      {!loaded && !failed && <div className="poster-loading absolute inset-0" />}
+      {!loaded && !failed && <div className="absolute inset-0 animate-pulse bg-subtle" />}
 
       {failed ? (
-        <div className="halftone-soft flex h-full w-full flex-col items-center justify-center gap-2 bg-paper-2 text-ink-soft">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-subtle text-muted">
           <FilmIcon className="h-8 w-8" />
-          <span className="px-6 text-center font-mono text-[10px] uppercase tracking-[0.16em]">
-            Poster unavailable
-          </span>
+          <span className="px-6 text-center text-xs font-medium">Poster unavailable</span>
         </div>
       ) : (
         <img
@@ -95,9 +93,6 @@ export function Poster({
           }}
         />
       )}
-
-      {/* Projector vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_38%,transparent_42%,rgba(18,16,13,0.6)_100%)]" />
     </div>
   );
 }

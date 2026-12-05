@@ -1,7 +1,7 @@
 "use client";
 
 import type { LivePhase, LivePlayer } from "@/lib/live/types";
-import { CheckIcon, FlameIcon, SkipIcon, TrophyIcon, UsersIcon } from "@/components/ui/Icons";
+import { CheckIcon, FlameIcon, SkipIcon, TrophyIcon } from "@/components/ui/Icons";
 
 interface ScoreboardProps {
   players: LivePlayer[];
@@ -37,64 +37,65 @@ export function Scoreboard({ players, myPid, phase, compact = false }: Scoreboar
         return (
           <div
             key={player.pid}
-            className={`relative overflow-hidden border-2 border-edge px-3 py-2.5 shadow-print-sm ${
-              mine ? "bg-butter" : "bg-paper"
+            className={`rounded-xl border px-3 py-2.5 ${
+              mine ? "border-accent/30 bg-accent-soft" : "border-line bg-surface"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span
-                  className={`grid h-6 w-6 shrink-0 place-items-center border-2 border-edge font-mono text-[10px] font-bold ${
-                    index === 0 ? "bg-flame text-paper" : "bg-paper-2 text-ink"
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${
+                    index === 0 ? "bg-accent text-white" : "bg-subtle text-muted"
                   }`}
                 >
                   {index === 0 ? <TrophyIcon className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate font-display text-lg uppercase leading-none tracking-[0.01em]">
+                    <span className="truncate text-sm font-semibold leading-tight">
                       {player.name}
                     </span>
-                    {mine && <span className="font-mono text-[8px] uppercase text-flame">you</span>}
+                    {mine && (
+                      <span className="text-[10px] font-medium text-accent">you</span>
+                    )}
                   </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-ink-soft">
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
                     <span
-                      className={`inline-block h-1.5 w-1.5 rounded-full ${
-                        player.connected ? "bg-good" : "bg-ink/30"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        player.connected ? "bg-success" : "bg-muted"
                       }`}
                       aria-hidden
                     />
                     {status}
-                    {player.isHost && <span className="text-flame">· host</span>}
+                    {player.isHost && <span>· host</span>}
                   </div>
                 </div>
               </div>
 
               <div className="text-right">
-                <div className="font-display text-2xl leading-none tabular-nums">
+                <div className="text-sm font-semibold tabular-nums">
                   {player.score.toLocaleString()}
                 </div>
-                <div className="font-mono text-[8px] uppercase tracking-[0.1em] text-ink-soft">pts</div>
+                <div className="text-[10px] text-muted">pts</div>
               </div>
             </div>
 
             {!compact && (
-              <div className="mt-2 flex items-center gap-3 border-t-2 border-dashed border-edge/20 pt-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-ink-soft">
+              <div className="mt-2 flex items-center gap-3 border-t border-line pt-2 text-[10px] text-muted">
                 <span className="inline-flex items-center gap-1">
                   <CheckIcon className="h-3 w-3" />
                   {player.correct} named
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <FlameIcon className="h-3 w-3" />
-                  ×{player.bestStreak} best
+                  {player.bestStreak} best
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <SkipIcon className="h-3 w-3" />
                   {player.skipsLeft} left
                 </span>
                 {player.marks && (
-                  <span className="ml-auto inline-flex items-center gap-1 text-ink/50" aria-hidden>
-                    <UsersIcon className="h-3 w-3" />
+                  <span className="ml-auto tracking-[0.12em]" aria-hidden>
                     {player.marks}
                   </span>
                 )}

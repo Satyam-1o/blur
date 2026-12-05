@@ -42,14 +42,10 @@ export function CopyField({
 
   return (
     <div className={className}>
-      {label && (
-        <div className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-          {label}
-        </div>
-      )}
+      {label && <div className="label mb-2">{label}</div>}
       <div className="flex items-stretch gap-2">
         <div
-          className={`min-w-0 flex-1 border-2 border-edge bg-paper px-3 py-2.5 font-mono text-xs leading-relaxed text-ink ${
+          className={`min-w-0 flex-1 rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-xs leading-relaxed text-muted ${
             truncate ? "truncate" : "break-all"
           }`}
           title={value}
@@ -59,10 +55,8 @@ export function CopyField({
         <button
           type="button"
           onClick={copy}
-          className={`btn-press flex shrink-0 items-center gap-1.5 border-2 border-edge px-3 text-xs font-bold uppercase tracking-[0.08em] ${
-            copied
-              ? "bg-good text-paper"
-              : "bg-butter text-ink shadow-print-sm hover:bg-flame hover:text-paper"
+          className={`btn-sm shrink-0 ${
+            copied ? "btn-primary" : "btn-secondary"
           }`}
           aria-label="Copy to clipboard"
         >
@@ -70,7 +64,7 @@ export function CopyField({
           <span className="hidden sm:inline">{copied ? "Copied" : buttonLabel}</span>
         </button>
       </div>
-      {hint && <p className="mt-2 text-xs leading-relaxed text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-relaxed text-muted">{hint}</p>}
     </div>
   );
 }
