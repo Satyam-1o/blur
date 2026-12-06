@@ -27,8 +27,9 @@ fi
 cd "$APP_DIR"
 
 echo "==> Fetching origin/${BRANCH}"
-sudo -u "$APP_USER" git fetch --all --prune
-sudo -u "$APP_USER" git reset --hard "origin/${BRANCH}"
+sudo -u "$APP_USER" env GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
+	git -C "$APP_DIR" fetch --all --prune
+sudo -u "$APP_USER" git -C "$APP_DIR" reset --hard "origin/${BRANCH}"
 
 echo "==> Installing dependencies"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci --include=dev"
