@@ -1,0 +1,23 @@
+[Unit]
+Description=Blur (Next.js) — single long-running Node process
+Documentation=https://github.com/Satyam-1o/blur
+After=network.target
+
+[Service]
+Type=simple
+User=blur
+WorkingDirectory=/srv/blur
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+
+# Keep exactly one instance: live rooms and the match ticker live in this
+# process's memory and are not shared across workers.
+# Do NOT add PM2 cluster mode or multiple replicas.
+
+[Install]
+WantedBy=multi-user.target

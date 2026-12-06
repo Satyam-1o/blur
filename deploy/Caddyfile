@@ -1,0 +1,21 @@
+# Caddy reverse proxy for Blur.
+#
+# 1. Replace blur.example.com with your domain (and set an email below).
+# 2. Install with:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+# 3. Reload with:   sudo systemctl reload caddy
+#
+# Caddy obtains and renews the TLS certificate automatically (Let's Encrypt /
+# ZeroSSL) as long as the domain resolves to this server and ports 80/443 are
+# reachable.
+
+{
+	email you@example.com
+}
+
+blur.example.com {
+	# flush_interval -1 pushes Server-Sent Events frames to clients
+	# immediately instead of buffering them.
+	reverse_proxy 127.0.0.1:3000 {
+		flush_interval -1
+	}
+}

@@ -38,4 +38,6 @@ Solo games, daily sets and challenge links need no backend: the reel and results
 
 Live matches use a small in-memory room store behind Route Handlers, with Server-Sent Events pushing state to each player. That means live mode needs a **single long-running Node server** (local `next start`, a VPS, Docker, or an AWS box) — not a serverless/edge deployment, and not multiple instances behind a load balancer. Rooms are cleared when the process restarts, so no database is required.
 
+For a step-by-step production setup on a single EC2 instance with Caddy, see [`deploy/README.md`](deploy/README.md).
+
 The bundled movie pool in `data/movies.json` contains 250 films and TMDB poster paths. Poster artwork belongs to the respective studios. This product uses the TMDB API but is not endorsed or certified by TMDB.
