@@ -33,10 +33,6 @@ const STATUS_COPY: Record<RoundStatus, string> = {
   skipped: "Skipped",
 };
 
-function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value));
-}
-
 export function LiveBoard({
   state,
   myPid,
@@ -54,7 +50,8 @@ export function LiveBoard({
     .map((id) => MOVIE_BY_ID.get(id))
     .filter((movie): movie is Movie => Boolean(movie));
   const timeLimit = state.roundLimitMs || 1;
-  const progress = phase === "reveal" ? 1 : clamp(1 - remaining / timeLimit);
+  // Blur stays fixed for the whole round; it only lifts on the reveal.
+  const progress = phase === "reveal" ? 1 : 0;
   const locked = me?.locked ?? false;
   const timedOut = phase === "round" && remaining <= 0;
   const isLast = state.roundIndex + 1 >= state.rounds;
@@ -119,7 +116,7 @@ export function LiveBoard({
               </div>
             </div>
             <div className="mt-2 flex items-center justify-between px-1 text-xs text-muted">
-              <span>{phase === "reveal" ? "Revealed" : "Sharpening"}</span>
+              <span>{phase === "reveal" ? "Revealed" : "Blurred"}</span>
               <span>{phase === "reveal" ? "Answer" : "Shared clock"}</span>
             </div>
           </div>

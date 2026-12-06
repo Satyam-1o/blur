@@ -152,8 +152,9 @@ export default function Home() {
               Name the film behind the blur.
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-              Every round opens with a blurred poster. It sharpens as the clock
-              drains — pick the right film from four choices before time runs out.
+              Every round opens with a blurred poster. It stays blurred until
+              you answer — pick the right film from four choices before time
+              runs out.
             </p>
 
             <div className="card mt-8 p-5 sm:p-6">
@@ -371,7 +372,7 @@ export default function Home() {
               number="01"
               icon={<EyeIcon className="h-4 w-4" />}
               title="The poster starts blurred"
-              text="Each round opens with a heavily blurred poster. It sharpens as the seconds drain, but the clock is always faster."
+              text="Each round opens with a heavily blurred poster. It stays that way until you answer, so trust your memory."
             />
             <Rule
               number="02"

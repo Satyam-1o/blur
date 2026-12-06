@@ -112,6 +112,13 @@ export function History() {
   );
 }
 
+/** Older builds stored "choice"/"typing" modes; fall back to Classic. */
+function modeLabel(mode: HistoryEntry["mode"]): string {
+  return mode && mode in GAME_MODE_META
+    ? GAME_MODE_META[mode].label
+    : GAME_MODE_META.classic.label;
+}
+
 function GameRow({ entry }: { entry: HistoryEntry }) {
   const total = entry.total || entry.rounds;
   const pct = total ? Math.round((entry.correct / total) * 100) : 0;
@@ -133,7 +140,7 @@ function GameRow({ entry }: { entry: HistoryEntry }) {
             minute: "2-digit",
           })}
           {" · "}
-          {GAME_MODE_META[entry.mode ?? "classic"].label}
+          {modeLabel(entry.mode)}
           {" · "}
           {entry.correct}/{total} correct
         </div>

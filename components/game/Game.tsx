@@ -387,8 +387,9 @@ export default function Game() {
     roundIndex + 1 >= movies.length ||
     (isEndless && reveal?.status === "timeout") ||
     (isBlitz && timeBank <= 0);
-  const progress =
-    phase === "reveal" ? 1 : Math.min(1, Math.max(0, 1 - clockRemaining / clockLimit));
+  // The poster stays fully blurred for the whole round; it only sharpens once
+  // the round is revealed. The clock no longer reduces the blur.
+  const progress = phase === "reveal" ? 1 : 0;
   const correctCount = results.filter((entry) => entry.status === "correct").length;
   let bestStreakNow = 0;
   let runningStreak = 0;
@@ -480,7 +481,7 @@ export default function Game() {
                   : "Title hidden"}
               </span>
               <span>
-                {imageError ? "Poster missing" : phase === "reveal" ? "Revealed" : "Sharpening"}
+                {imageError ? "Poster missing" : phase === "reveal" ? "Revealed" : "Blurred"}
               </span>
             </div>
           </div>
@@ -497,7 +498,7 @@ export default function Game() {
                     ? "Beat the clock. A wrong answer costs 4 seconds."
                     : isEndless
                       ? "Keep guessing. One timeout ends the run."
-                      : "Pick the film. The blur lifts as time runs out."}
+                      : "Pick the film. The poster stays blurred until you answer."}
               </p>
             </div>
 

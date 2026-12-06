@@ -22,6 +22,42 @@ export interface AppStore {
 
 const EMPTY: AppStore = { name: "", best: 0, history: [] };
 
+const VALID_MODES = new Set<GameMode>(["classic", "blitz", "endless"]);
+
+/**
+ * History is read straight from localStorage, which may hold entries written by
+ * older builds (for example a legacy `mode: "choice"`). Normalise every entry,
+ * dropping anything unusable and coercing unknown modes to undefined so
+ * consumers can safely fall back to Classic.
+ */
+function normalizeHistory(value: unknown): HistoryEntry[] {
+  if (!Array.isArray(value)) return [];
+  const out: HistoryEntry[] = [];
+  for (const raw of value.slice(0, HISTORY_LIMIT)) {
+    if (!raw || typeof raw !== "object") continue;
+    const entry = raw as Partial<HistoryEntry>;
+    if (typeof entry.date !== "number" || typeof entry.score !== "number") continue;
+    const rounds =
+      typeof entry.rounds === "number"
+        ? entry.rounds
+        : typeof entry.total === "number"
+          ? entry.total
+          : 0;
+    out.push({
+      date: entry.date,
+      score: entry.score,
+      correct: typeof entry.correct === "number" ? entry.correct : 0,
+      total: typeof entry.total === "number" ? entry.total : rounds,
+      rounds,
+      mode:
+        typeof entry.mode === "string" && VALID_MODES.has(entry.mode as GameMode)
+          ? (entry.mode as GameMode)
+          : undefined,
+    });
+  }
+  return out;
+}
+
 export function loadStore(): AppStore {
   if (typeof window === "undefined") return EMPTY;
   try {
@@ -30,9 +66,7 @@ export function loadStore(): AppStore {
     return {
       name: typeof parsed.name === "string" ? parsed.name.slice(0, 24) : "",
       best: typeof parsed.best === "number" ? parsed.best : 0,
-      history: Array.isArray(parsed.history)
-        ? parsed.history.slice(0, HISTORY_LIMIT)
-        : [],
+      history: normalizeHistory(parsed.history),
     };
   } catch {
     return EMPTY;
