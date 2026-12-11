@@ -268,9 +268,9 @@ export default function Home() {
             </span>
           </div>
 
-          <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-            <div className="animate-fade-in">
-              <div className="card p-5 sm:p-6">
+          <div className="mt-5 grid items-stretch gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="animate-fade-in h-full">
+              <div className="card flex h-full flex-col p-5 sm:p-6">
                 <label htmlFor="player-name" className="block">
                   <span className="label">Playing as</span>
                   <input
@@ -445,9 +445,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="lg:pt-10">
-              <div className="card overflow-hidden p-3">
-                <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-screen">
+            <div className="h-full">
+              <div className="card flex h-full flex-col overflow-hidden p-3">
+                <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-screen">
                   <Poster
                     posterPath={HERO_MOVIE.poster_path}
                     title={HERO_MOVIE.title}
@@ -459,7 +459,7 @@ export default function Home() {
                     Preview
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3 px-1 pt-3">
+                <div className="flex shrink-0 items-center justify-between gap-3 px-1 pt-3">
                   <span className="text-sm text-muted">
                     {peek ? HERO_MOVIE.year : "Can you name it?"}
                   </span>
