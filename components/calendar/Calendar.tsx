@@ -269,22 +269,24 @@ export function Calendar() {
                             </span>
                           )}
                         </span>
-                        <ul className="space-y-0.5">
-                          {movies.slice(0, 3).map((movie) => (
-                            <li
+                        <span className="grid grid-cols-5 gap-0.5">
+                          {movies.slice(0, 5).map((movie) => (
+                            <span
                               key={movie.id}
-                              title={movie.title}
-                              className="truncate text-[10px] leading-tight text-muted"
+                              className="relative aspect-[2/3] overflow-hidden rounded-[3px] bg-screen"
                             >
-                              {movie.title}
-                            </li>
+                              <Poster
+                                posterPath={movie.poster_path}
+                                title={movie.title}
+                                progress={0}
+                                revealed={false}
+                              />
+                            </span>
                           ))}
-                        </ul>
-                        {movies.length > 3 && (
-                          <span className="text-[10px] font-semibold text-accent">
-                            +{movies.length - 3} more
-                          </span>
-                        )}
+                        </span>
+                        <span className="text-[10px] font-medium text-muted">
+                          {movies.length} posters
+                        </span>
                       </button>
                     );
                   })}
@@ -348,7 +350,7 @@ export function Calendar() {
                           type="button"
                           onClick={() => toggleReveal(movie.id)}
                           aria-pressed={isRevealed}
-                          title={movie.title}
+                          title={isRevealed ? movie.title : `Poster ${index + 1}`}
                           className="group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
                         >
                           <Poster
