@@ -177,14 +177,14 @@ export default function Home() {
         {/* ── Daily challenge hero ─────────────────────────────── */}
         <section className="animate-fade-in mt-2">
           <div className="card overflow-hidden border-accent/20">
-            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10 lg:p-10">
+            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-10 lg:p-10">
               <div>
                 <p className="badge-accent">
                   <SparkIcon className="h-3.5 w-3.5" />
                   Daily challenge · {todayLabel}
                 </p>
                 <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
-                  Ten niche posters. One blur. Today only.
+                  Ten posters. One blur. Today only.
                 </h1>
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
                   A hand-picked reel of ten harder-to-name films, refreshed every
