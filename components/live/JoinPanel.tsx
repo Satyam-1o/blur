@@ -15,7 +15,7 @@ export function JoinPanel({ roomId, busy, error, onJoin }: JoinPanelProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="card p-6">
+      <div className="card anim-rise p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <UsersIcon className="h-4 w-4 text-accent" />
           Join live match

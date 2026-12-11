@@ -63,14 +63,14 @@ export function History() {
         </p>
 
         <section className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <Stat label="Games" value={games.length.toLocaleString()} />
-          <Stat label="Best score" value={store.best.toLocaleString()} />
-          <Stat label="Average" value={average.toLocaleString()} />
-          <Stat label="Accuracy" value={`${accuracy}%`} />
+          <Stat index={0} label="Games" value={games.length.toLocaleString()} />
+          <Stat index={1} label="Best score" value={store.best.toLocaleString()} />
+          <Stat index={2} label="Average" value={average.toLocaleString()} />
+          <Stat index={3} label="Accuracy" value={`${accuracy}%`} />
         </section>
 
         {games.length === 0 ? (
-          <section className="card mt-6 p-10 text-center">
+          <section className="card anim-rise mt-6 p-10 text-center">
             <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-subtle text-muted">
               <FilmIcon className="h-5 w-5" />
             </div>
@@ -96,7 +96,7 @@ export function History() {
 
             <ul className="mt-3 space-y-2">
               {games.map((entry, index) => (
-                <GameRow key={`${entry.date}-${index}`} entry={entry} />
+                <GameRow key={`${entry.date}-${index}`} entry={entry} index={index} />
               ))}
             </ul>
 
@@ -125,13 +125,16 @@ function modeLabel(mode: HistoryEntry["mode"]): string {
     : GAME_MODE_META.classic.label;
 }
 
-function GameRow({ entry }: { entry: HistoryEntry }) {
+function GameRow({ entry, index }: { entry: HistoryEntry; index: number }) {
   const total = entry.total || entry.rounds;
   const pct = total ? Math.round((entry.correct / total) * 100) : 0;
   const date = new Date(entry.date);
 
   return (
-    <li className="card flex items-center gap-4 px-4 py-3">
+    <li
+      className="anim-rise card flex items-center gap-4 px-4 py-3"
+      style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
+    >
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium">
           {date.toLocaleDateString(undefined, {
@@ -172,9 +175,20 @@ function GameRow({ entry }: { entry: HistoryEntry }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  index,
+}: {
+  label: string;
+  value: string;
+  index: number;
+}) {
   return (
-    <div className="card px-4 py-3">
+    <div
+      className="anim-rise card px-4 py-3"
+      style={{ animationDelay: `${index * 60}ms` }}
+    >
       <div className="text-[11px] font-medium text-muted">{label}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
     </div>

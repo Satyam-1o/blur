@@ -181,24 +181,36 @@ export default function Home() {
 
       <main className="mx-auto w-full max-w-6xl px-5 pb-20">
         {/* ── Daily challenge hero ─────────────────────────────── */}
-        <section className="animate-fade-in mt-2">
+        <section className="mt-2">
           <div className="card overflow-hidden border-accent/20">
             <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-10 lg:p-10">
               <div>
-                <p className="badge-accent">
+                <p
+                  className="badge-accent anim-rise"
+                  style={{ animationDelay: "0ms" }}
+                >
                   <SparkIcon className="h-3.5 w-3.5" />
                   Daily challenge · {todayLabel}
                 </p>
-                <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+                <h1
+                  className="anim-focus mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
+                  style={{ animationDelay: "60ms" }}
+                >
                   Ten posters. One blur. Today only.
                 </h1>
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+                <p
+                  className="anim-rise mt-3 max-w-xl text-base leading-relaxed text-muted"
+                  style={{ animationDelay: "120ms" }}
+                >
                   A hand-picked reel of ten harder-to-name films, refreshed every
                   day at midnight. Everyone plays the same set — see how your eye
                   stacks up.
                 </p>
 
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div
+                  className="anim-rise mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+                  style={{ animationDelay: "180ms" }}
+                >
                   <button
                     type="button"
                     onClick={startDaily}
@@ -215,7 +227,10 @@ export default function Home() {
                   )}
                 </div>
 
-                <dl className="mt-6 grid max-w-md grid-cols-3 gap-3">
+                <dl
+                  className="anim-rise mt-6 grid max-w-md grid-cols-3 gap-3"
+                  style={{ animationDelay: "240ms" }}
+                >
                   <DailyStat
                     label="Today"
                     value={todayEntry ? todayEntry.score.toLocaleString() : "—"}
@@ -241,7 +256,8 @@ export default function Home() {
                       type="button"
                       onClick={startDaily}
                       title={`Poster ${index + 1} of today's reel`}
-                      className="group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
+                      style={{ animationDelay: `${180 + index * 30}ms` }}
+                      className="anim-pop group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
                     >
                       <Poster
                         posterPath={movie.poster_path}
@@ -255,12 +271,16 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
-                <p className="mt-2.5 text-center text-xs text-muted">
+                <p
+                  className="anim-rise mt-2.5 text-center text-xs text-muted"
+                  style={{ animationDelay: "480ms" }}
+                >
                   Today&apos;s ten — blurred until you play.
                 </p>
                 <Link
                   href="/calendar"
-                  className="mt-2.5 block text-center text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+                  style={{ animationDelay: "520ms" }}
+                  className="anim-rise mt-2.5 block text-center text-xs font-medium text-accent transition-colors hover:text-accent-hover"
                 >
                   Browse the daily archive →
                 </Link>

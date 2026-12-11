@@ -49,7 +49,7 @@ export function RevealPanel({
     );
 
   return (
-    <div className="card animate-fade-in p-5">
+    <div className="card anim-rise p-5">
       <div className="flex items-start justify-between gap-3">
         <span className={BADGES[status]}>
           {icon}

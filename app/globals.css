@@ -23,6 +23,11 @@
   --color-screen: #0c0c0d;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion: one confident "settle" curve for entrances and state changes,
+     one softer spring for small pops. Everything references these. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
 :root {
@@ -53,6 +58,12 @@ html.dark {
 html {
   background: var(--color-bg);
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+/* Keep anchored sections clear of the top edge when smooth-scrolling. */
+[id] {
+  scroll-margin-top: 5rem;
 }
 
 body {
@@ -60,6 +71,20 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+}
+
+/*
+ * Smooth everything: theme switches and hover/press states ease instead of
+ * snapping. Individual components override this where they need a different
+ * duration (the poster reveal, the game clock, entrance keyframes).
+ */
+*,
+::before,
+::after {
+  transition-property: background-color, border-color, color, fill, stroke,
+    opacity, box-shadow, transform;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-settle);
 }
 
 ::selection {
@@ -90,15 +115,15 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition duration-200 ease-settle hover:bg-accent-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-fg transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-fg transition duration-200 ease-settle hover:bg-subtle active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-fg disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-muted transition duration-200 ease-settle hover:bg-subtle hover:text-fg active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-sm {
@@ -141,8 +166,63 @@ body {
   }
 }
 
+/* A calm rise — used for entrance sequences and new-round content. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The signature move: a poster pulling into focus out of blur. */
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* A small spring for things that just appeared (a picked tile, a new chip). */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Entrance utilities use `backwards` fill on purpose: the element is hidden
+ * before its delay elapses, then hands back to its natural styles so hover
+ * transforms (poster lifts, button scale) still work once it has settled.
+ */
 .animate-fade-in {
-  animation: fade-in 320ms ease-out both;
+  animation: fade-in 320ms var(--ease-settle) backwards;
+}
+
+.anim-rise {
+  animation: rise 540ms var(--ease-settle) backwards;
+}
+
+.anim-focus {
+  animation: focus-in 620ms var(--ease-settle) backwards;
+}
+
+.anim-pop {
+  animation: pop 340ms var(--ease-spring) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -150,6 +230,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: -1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;

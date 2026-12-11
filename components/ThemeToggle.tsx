@@ -27,10 +27,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label="Toggle colour theme"
       title="Toggle light / dark"
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:bg-subtle hover:text-fg ${className}`}
+      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-muted transition duration-200 ease-settle hover:bg-subtle hover:text-fg active:scale-90 ${className}`}
     >
-      <MoonIcon className="h-4 w-4 dark:hidden" />
-      <SunIcon className="hidden h-4 w-4 dark:block" />
+      <MoonIcon className="absolute h-4 w-4 rotate-0 opacity-100 transition duration-300 ease-settle dark:-rotate-90 dark:opacity-0" />
+      <SunIcon className="absolute h-4 w-4 rotate-90 opacity-0 transition duration-300 ease-settle dark:rotate-0 dark:opacity-100" />
     </button>
   );
 }

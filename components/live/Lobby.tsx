@@ -25,7 +25,7 @@ export function Lobby({ state, myPid, busy, error, onReady, onStart }: LobbyProp
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <div className="card p-6">
+      <div className="card anim-rise p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="label">Room code</div>

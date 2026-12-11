@@ -203,7 +203,7 @@ export function Calendar() {
               </div>
 
               <div className="p-3 sm:p-4">
-                <div className="grid grid-cols-7 gap-1.5">
+                <div key={monthLabel} className="animate-fade-in grid grid-cols-7 gap-1.5">
                   {WEEKDAYS.map((weekday) => (
                     <div
                       key={weekday}
@@ -248,7 +248,7 @@ export function Calendar() {
                         onClick={() => setSelectedKey(key)}
                         aria-pressed={isSelected}
                         aria-label={`${label} — ${movies.length} daily posters`}
-                        className={`relative flex min-h-[74px] flex-col gap-1 rounded-xl border p-1.5 text-left transition-colors ${
+                        className={`relative flex min-h-[74px] flex-col gap-1 rounded-xl border p-1.5 text-left transition duration-200 ease-settle hover:-translate-y-px ${
                           isSelected
                             ? "border-accent bg-accent-soft/70"
                             : "border-line bg-surface hover:border-accent/40 hover:bg-accent-soft/40"
@@ -301,7 +301,10 @@ export function Calendar() {
               exact and playable.
             </p>
 
-            <section className="card mt-6 p-5 sm:p-6">
+            <section
+              key={selectedKey ?? "none"}
+              className="anim-rise card mt-6 p-5 sm:p-6"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -351,7 +354,8 @@ export function Calendar() {
                           onClick={() => toggleReveal(movie.id)}
                           aria-pressed={isRevealed}
                           title={isRevealed ? movie.title : `Poster ${index + 1}`}
-                          className="group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
+                          style={{ animationDelay: `${index * 40}ms` }}
+                          className="anim-pop group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
                         >
                           <Poster
                             posterPath={movie.poster_path}

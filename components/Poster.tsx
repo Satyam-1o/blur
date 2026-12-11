@@ -60,7 +60,13 @@ export function Poster({
 
   return (
     <div className={`relative h-full w-full overflow-hidden bg-screen ${className}`}>
-      {!loaded && !failed && <div className="absolute inset-0 animate-pulse bg-subtle" />}
+      {!failed && (
+        <div
+          className={`pointer-events-none absolute inset-0 bg-subtle transition-opacity duration-300 ${
+            loaded ? "opacity-0" : "animate-pulse"
+          }`}
+        />
+      )}
 
       {failed ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-subtle text-muted">
@@ -85,11 +91,11 @@ export function Poster({
           }}
           className="h-full w-full select-none object-cover will-change-[filter,transform]"
           style={{
+            opacity: loaded ? 1 : 0,
             filter: `blur(${blur.toFixed(2)}px) saturate(${saturation.toFixed(2)}) brightness(${brightness.toFixed(2)})`,
             transform: `scale(${scale.toFixed(3)})`,
-            transition: revealed
-              ? "filter 420ms ease-out, transform 420ms ease-out"
-              : "none",
+            transition:
+              "opacity 320ms ease-out, filter 420ms ease-out, transform 420ms ease-out",
           }}
         />
       )}

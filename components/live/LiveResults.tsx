@@ -123,7 +123,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
               <span className="text-xs text-muted">{state.rounds} posters</span>
             </div>
 
-            <div className="card mt-3 overflow-x-auto">
+            <div className="card anim-rise mt-3 overflow-x-auto">
               <table className="w-full min-w-[34rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line bg-subtle">

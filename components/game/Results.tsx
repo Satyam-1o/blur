@@ -79,7 +79,7 @@ export function Results({
         <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
           <div>
             <div className="label">Total score</div>
-            <div className="mt-1 text-5xl font-semibold leading-none tracking-tight tabular-nums sm:text-6xl">
+            <div className="anim-focus mt-1 text-5xl font-semibold leading-none tracking-tight tabular-nums sm:text-6xl">
               {result.score.toLocaleString()}
             </div>
             <p className="mt-2 text-sm font-medium text-muted">{scoreTitle(result)}</p>
@@ -163,7 +163,8 @@ export function Results({
             return (
               <article
                 key={`${entry.movieId}-${index}`}
-                className="overflow-hidden rounded-xl border border-line bg-surface"
+                style={{ animationDelay: `${Math.min(index, 10) * 45}ms` }}
+                className="anim-rise overflow-hidden rounded-xl border border-line bg-surface"
               >
                 <div className="relative aspect-[2/3] overflow-hidden bg-screen">
                   <img
