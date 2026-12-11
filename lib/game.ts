@@ -120,6 +120,9 @@ export function createGameCode(
 
 export const DAILY_COUNT = 10;
 
+/** Local date the daily challenge first ran. Days before this have no reel. */
+export const DAILY_LAUNCH_KEY = "2026-12-11";
+
 /** Stable rotation order for the niche daily pool (fixed, not per-day). */
 const DAILY_ORDER = shuffle(DAILY_MOVIES, mulberry32(hashString("blur.daily.order:v1")));
 
@@ -132,6 +135,18 @@ export function dailyDateKey(date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+/** Every day of a month (0-based month) as YYYY-MM-DD keys, in order. */
+export function monthDateKeys(year: number, monthIndex: number): string[] {
+  const days = new Date(year, monthIndex + 1, 0).getDate();
+  const keys: string[] = [];
+  for (let day = 1; day <= days; day++) {
+    keys.push(
+      `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    );
+  }
+  return keys;
 }
 
 function dayIndex(key: string): number {

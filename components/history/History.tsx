@@ -43,6 +43,12 @@ export function History() {
             <PlayIcon className="h-3.5 w-3.5" />
             Play
           </Link>
+          <Link
+            href="/calendar"
+            className="px-2 text-sm text-muted transition-colors hover:text-fg"
+          >
+            Calendar
+          </Link>
           <ThemeToggle />
         </div>
       </header>

@@ -163,6 +163,12 @@ export default function Home() {
           >
             History
           </Link>
+          <Link
+            href="/calendar"
+            className="px-2 text-sm text-muted transition-colors hover:text-fg"
+          >
+            Calendar
+          </Link>
           <a
             href="#how"
             className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:block"
@@ -252,6 +258,12 @@ export default function Home() {
                 <p className="mt-2.5 text-center text-xs text-muted">
                   Today&apos;s ten — blurred until you play.
                 </p>
+                <Link
+                  href="/calendar"
+                  className="mt-2.5 block text-center text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+                >
+                  Browse the daily archive →
+                </Link>
               </div>
             </div>
           </div>
