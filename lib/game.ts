@@ -3,7 +3,6 @@ import { DAILY_MOVIES, MOVIE_BY_ID } from "./movies";
 import { hashString, mulberry32, shuffle } from "./rng";
 import rawOverrides from "@/data/daily-overrides.json";
 
-export const TOTAL_SKIPS = 3;
 export const ROUND_BASE_MS = 22_000;
 export const ROUND_STEP_MS = 1_200;
 export const ROUND_MIN_MS = 8_000;
@@ -43,7 +42,7 @@ export const GAME_MODE_META: Record<
   classic: {
     label: "Classic",
     tagline: "Fixed reel",
-    blurb: "10, 15 or 20 posters. Three skips.",
+    blurb: "10, 15 or 20 posters. The clock shrinks each round.",
   },
   blitz: {
     label: "Blitz",
@@ -230,10 +229,8 @@ export function buildChoices(
   return shuffle([movie, ...distractors], rand);
 }
 
-export function statusToMark(status: "correct" | "wrong" | "timeout" | "skipped"): string {
-  if (status === "correct") return "C";
-  if (status === "skipped") return "S";
-  return "X";
+export function statusToMark(status: "correct" | "wrong" | "timeout"): string {
+  return status === "correct" ? "C" : "X";
 }
 
 export function scoreTitle(result: { correct: number; rounds: number; score: number }): string {

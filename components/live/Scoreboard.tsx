@@ -1,7 +1,7 @@
 "use client";
 
 import type { LivePhase, LivePlayer } from "@/lib/live/types";
-import { CheckIcon, FlameIcon, SkipIcon, TrophyIcon } from "@/components/ui/Icons";
+import { CheckIcon, FlameIcon, TrophyIcon } from "@/components/ui/Icons";
 
 interface ScoreboardProps {
   players: LivePlayer[];
@@ -89,10 +89,6 @@ export function Scoreboard({ players, myPid, phase, compact = false }: Scoreboar
                 <span className="inline-flex items-center gap-1">
                   <FlameIcon className="h-3 w-3" />
                   {player.bestStreak} best
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <SkipIcon className="h-3 w-3" />
-                  {player.skipsLeft} left
                 </span>
                 {player.marks && (
                   <span className="ml-auto tracking-[0.12em]" aria-hidden>

@@ -11,7 +11,6 @@ import {
   ArrowRightIcon,
   CheckIcon,
   FlameIcon,
-  SkipIcon,
   TrophyIcon,
   UsersIcon,
 } from "@/components/ui/Icons";
@@ -28,7 +27,6 @@ interface LiveResultsProps {
 const MARK_STYLE: Record<string, string> = {
   C: "bg-success text-on-success",
   X: "bg-accent text-on-accent",
-  S: "bg-subtle text-muted",
 };
 
 export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: LiveResultsProps) {
@@ -107,9 +105,6 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                   <span className="inline-flex items-center gap-1">
                     <FlameIcon className="h-3 w-3" /> ×{player.bestStreak}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <SkipIcon className="h-3 w-3" /> {player.skipsLeft} left
-                  </span>
                 </div>
               </article>
             );
@@ -179,9 +174,7 @@ export function LiveResults({ state, myPid, busy, error, onRematch, onExit }: Li
                             ? "—"
                             : entry.status === "correct"
                               ? "C"
-                              : entry.status === "skipped"
-                                ? "S"
-                                : "X";
+                              : "X";
                           return (
                             <td key={player.pid} className="px-3 py-2 text-center">
                               <span

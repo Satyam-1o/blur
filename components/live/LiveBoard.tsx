@@ -5,11 +5,10 @@ import { Brand } from "@/components/Brand";
 import { Poster } from "@/components/Poster";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Hud } from "@/components/game/Hud";
-import { SkipIcon, UsersIcon, XIcon } from "@/components/ui/Icons";
+import { UsersIcon, XIcon } from "@/components/ui/Icons";
 import type { LiveState } from "@/lib/live/types";
 import { LIVE_REVEAL_MS } from "@/lib/live/types";
 import type { Movie, RoundStatus } from "@/lib/types";
-import { TOTAL_SKIPS } from "@/lib/game";
 import { MOVIE_BY_ID } from "@/lib/movies";
 import { Scoreboard } from "@/components/live/Scoreboard";
 import { ChoiceAnswer } from "@/components/game/ChoiceAnswer";
@@ -22,7 +21,6 @@ interface LiveBoardProps {
   busy: boolean;
   error: string;
   onPick: (movie: Movie) => void;
-  onSkip: () => void;
   onExit: () => void;
 }
 
@@ -30,7 +28,6 @@ const STATUS_COPY: Record<RoundStatus, string> = {
   correct: "Got it",
   wrong: "Missed",
   timeout: "Time's up",
-  skipped: "Skipped",
 };
 
 export function LiveBoard({
@@ -41,7 +38,6 @@ export function LiveBoard({
   busy,
   error,
   onPick,
-  onSkip,
   onExit,
 }: LiveBoardProps) {
   const me = state.players.find((player) => player.pid === myPid);
@@ -92,7 +88,6 @@ export function LiveBoard({
           streak={me?.streak ?? 0}
           correct={me?.correct ?? 0}
           bestStreak={me?.bestStreak ?? 0}
-          skipsLeft={me?.skipsLeft ?? 0}
           remainingMs={hudRemaining}
           timeLimitMs={hudLimit}
         />
@@ -177,31 +172,6 @@ export function LiveBoard({
                 {error}
               </p>
             )}
-
-            {phase === "round" && !locked && !timedOut && (
-              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-                <button
-                  type="button"
-                  onClick={onSkip}
-                  disabled={busy || (me?.skipsLeft ?? 0) <= 0}
-                  className="btn-ghost btn-sm"
-                >
-                  <SkipIcon className="h-3.5 w-3.5" />
-                  Burn a skip
-                  <span className="text-muted">({me?.skipsLeft ?? 0} left)</span>
-                </button>
-                <div className="flex items-center gap-1.5" aria-hidden>
-                  {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
-                    <span
-                      key={index}
-                      className={`h-1.5 w-5 rounded-full ${
-                        index < (me?.skipsLeft ?? 0) ? "bg-accent" : "bg-line"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </main>
@@ -225,11 +195,7 @@ function RevealCard({
   const myAnswer = mine?.answers.find((entry) => entry.roundIndex === state.roundIndex) ?? null;
 
   const badge =
-    myAnswer?.status === "correct"
-      ? "badge-success"
-      : myAnswer?.status === "skipped"
-        ? "badge"
-        : "badge-danger";
+    myAnswer?.status === "correct" ? "badge-success" : "badge-danger";
 
   return (
     <div className="card animate-fade-in p-5">

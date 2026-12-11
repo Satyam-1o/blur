@@ -1,6 +1,5 @@
 import { MOVIE_BY_ID, MOVIES } from "@/lib/movies";
 import {
-  TOTAL_SKIPS,
   buildChoices,
   createGameCode,
   roundTimeMs,
@@ -45,7 +44,6 @@ interface InternalPlayer {
   correct: number;
   bestStreak: number;
   streak: number;
-  skipsLeft: number;
   connected: boolean;
   ready: boolean;
   lastSeen: number;
@@ -137,7 +135,6 @@ function addPlayer(room: Room, name: string): InternalPlayer {
     correct: 0,
     bestStreak: 0,
     streak: 0,
-    skipsLeft: TOTAL_SKIPS,
     connected: false,
     ready: false,
     lastSeen: 0,
@@ -189,7 +186,6 @@ function toPublicState(room: Room, now: number): LiveState {
         correct,
         bestStreak,
         streak,
-        skipsLeft: player.skipsLeft,
         connected: player.connected,
         ready: player.ready,
         isHost: player.pid === room.hostPid,
@@ -444,7 +440,6 @@ export function startGame(roomId: string, token: string): ActionResult {
     entry.correct = 0;
     entry.bestStreak = 0;
     entry.streak = 0;
-    entry.skipsLeft = TOTAL_SKIPS;
     entry.answers = [];
     entry.ready = true;
   }
@@ -468,7 +463,6 @@ export function rematch(roomId: string, token: string): ActionResult {
     entry.correct = 0;
     entry.bestStreak = 0;
     entry.streak = 0;
-    entry.skipsLeft = TOTAL_SKIPS;
     entry.answers = [];
   }
 
@@ -523,28 +517,6 @@ export function submitPick(
   if (everyoneAnswered(room)) enterReveal(room, now);
   emit(room);
   return { ok: true, state: toPublicState(room, now), correct };
-}
-
-export function submitSkip(roomId: string, token: string, roundIndex: number): ActionResult {
-  const room = requireRoom(roomId);
-  if (!room) return fail("This match no longer exists.");
-  const player = findByToken(room, token);
-  if (!player) return fail("You are not in this match.");
-  if (room.phase !== "round") return fail("There is no round in play.");
-  if (room.roundIndex !== roundIndex) return fail("That round has already moved on.");
-  if (answerFor(player, room.roundIndex)) return fail("You have already locked an answer.");
-  if (player.skipsLeft <= 0) return fail("No skips left.");
-
-  const now = Date.now();
-  player.skipsLeft -= 1;
-  player.lastSeen = now;
-  recordAnswer(room, player, {
-    status: "skipped",
-    points: 0,
-  });
-  if (everyoneAnswered(room)) enterReveal(room, now);
-  emit(room);
-  return { ok: true, state: toPublicState(room, now) };
 }
 
 export function leaveRoom(roomId: string, token: string): LeaveResult {

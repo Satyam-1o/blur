@@ -25,7 +25,6 @@ export interface LivePlayer {
   correct: number;
   bestStreak: number;
   streak: number;
-  skipsLeft: number;
   connected: boolean;
   ready: boolean;
   isHost: boolean;

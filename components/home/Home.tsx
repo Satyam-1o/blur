@@ -13,7 +13,6 @@ import {
   EyeIcon,
   LinkIcon,
   PlayIcon,
-  SkipIcon,
   SparkIcon,
   TrophyIcon,
   UsersIcon,
@@ -432,10 +431,6 @@ export default function Home() {
                     Four choices ·{" "}
                     {mode === "classic" ? `${rounds} posters` : GAME_MODE_META[mode].tagline}
                   </p>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                    <SkipIcon className="h-3.5 w-3.5" />
-                    3 skips in classic
-                  </span>
                 </div>
 
                 <div className="mt-5 border-t border-line pt-4">
@@ -530,15 +525,11 @@ export default function Home() {
               number="03"
               icon={<BoltIcon className="h-4 w-4" />}
               title="Speed is the whole game"
-              text="Answer early to bank more points and chain correct answers for a streak bonus. Classic gives you three skips; blitz and endless live purely on the clock."
+              text="Answer early to bank more points and chain correct answers for a streak bonus. Every round is answered — the clock, not a pass, moves the reel on."
             />
           </div>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>Four choices per poster — pick the film before the clock runs out.</span>
-            <span className="inline-flex items-center gap-1.5">
-              <SkipIcon className="h-3.5 w-3.5" />
-              3 skips in classic
-            </span>
           </div>
         </section>
       </main>

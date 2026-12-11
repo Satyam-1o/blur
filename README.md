@@ -9,7 +9,6 @@ A fast, simple movie trivia game. Each round shows a blurred movie poster that s
 - **Live matches** — create a room, share the link, and everyone plays the same poster on the same shared clock. Answers lock in live, each round reveals together, and the scoreboard updates as you go. Live matches use classic rules.
 - **Challenge links** that carry your exact poster reel and your score, so friends can play the same rounds later and get an automatic head-to-head.
 - **Multiple choice** — pick the right film from four options.
-- **Three skips** in classic mode; each skip breaks your streak.
 - **A shrinking clock** — classic rounds drop from 22 seconds to 8, while endless keeps shrinking to a four-second floor.
 - **Speed-based scoring** plus round multipliers and streak bonuses.
 - **A daily 10** — a fresh, hand-curated reel of ten niche posters, the same set for everyone that day. Rotates automatically through `data/daily-movies.json`; override any date with `data/daily-overrides.json`.

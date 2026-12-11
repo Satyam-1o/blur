@@ -10,12 +10,11 @@ import { Hud } from "@/components/game/Hud";
 import { ChoiceAnswer } from "@/components/game/ChoiceAnswer";
 import { RevealPanel } from "@/components/game/RevealPanel";
 import { Results } from "@/components/game/Results";
-import { SkipIcon, UsersIcon, XIcon } from "@/components/ui/Icons";
+import { UsersIcon, XIcon } from "@/components/ui/Icons";
 import { MOVIES, MOVIE_BY_ID, posterUrl } from "@/lib/movies";
 import {
   BLITZ_MS,
   BLITZ_PENALTY_MS,
-  TOTAL_SKIPS,
   buildChoices,
   createDailyCode,
   createGameCode,
@@ -56,7 +55,7 @@ export default function Game() {
   const mode: GameMode = game?.mode ?? "classic";
   const isBlitz = mode === "blitz";
   const isEndless = mode === "endless";
-  /** Classic and daily share the fixed-reel rules: 3 skips, shrinking clock. */
+  /** Classic and daily share the fixed-reel rules: a shrinking clock. */
   const isReel = mode === "classic" || mode === "daily";
 
   const movies = useMemo<Movie[]>(() => {
@@ -83,7 +82,6 @@ export default function Game() {
   const [results, setResults] = useState<RoundResult[]>([]);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [skipsLeft, setSkipsLeft] = useState(isReel ? TOTAL_SKIPS : 0);
   const [timeBank, setTimeBank] = useState(BLITZ_MS);
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
   const [imageError, setImageError] = useState(false);
@@ -195,17 +193,6 @@ export default function Game() {
     }
   }
 
-  function handleSkip() {
-    if (!isReel || phase !== "playing" || skipsLeft <= 0) return;
-    setSkipsLeft((value) => value - 1);
-    resolveRound("skipped", remaining);
-  }
-
-  function handleFreeSkip() {
-    if (phase !== "playing") return;
-    resolveRound("skipped", 0);
-  }
-
   function finish() {
     if (!game || finishedRef.current) return;
     finishedRef.current = true;
@@ -221,7 +208,6 @@ export default function Game() {
       score: scoreRef.current,
       correct: finalResults.filter((entry) => entry.status === "correct").length,
       bestStreak: bestStreakRef.current,
-      skips: finalResults.filter((entry) => entry.status === "skipped").length,
       marks: finalResults.map((entry) => statusToMark(entry.status)).join(""),
       date: Date.now(),
     };
@@ -258,6 +244,33 @@ export default function Game() {
   useEffect(() => {
     finishRef.current = finish;
   });
+
+  // A poster that fails to load would otherwise stall the reel: record a
+  // zero-point round and move on instead of waiting on the clock.
+  useEffect(() => {
+    if (!imageError || phase !== "playing" || !game || !movie) return;
+    const timer = window.setTimeout(() => {
+      if (resolvedRef.current === roundIndex) return;
+      resolvedRef.current = roundIndex;
+      resultsRef.current = [
+        ...resultsRef.current,
+        { movieId: movie.id, status: "timeout", points: 0 },
+      ];
+      streakRef.current = 0;
+      setResults(resultsRef.current);
+      setStreak(0);
+      if (roundIndex + 1 >= movies.length) {
+        finishRef.current();
+        return;
+      }
+      setRoundIndex((value) => value + 1);
+      setPhase("playing");
+      setReveal(null);
+      setImageError(false);
+      setImageReady(false);
+    }, 1600);
+    return () => window.clearTimeout(timer);
+  }, [imageError, phase, game, movie, roundIndex, movies.length]);
 
   // The blitz clock is a shared bank: it only drains while a poster is in
   // front of the player, and pauses during the answer reveal.
@@ -334,7 +347,6 @@ export default function Game() {
     setResults([]);
     setScore(0);
     setStreak(0);
-    setSkipsLeft(isReel ? TOTAL_SKIPS : 0);
     setTimeBank(BLITZ_MS);
     setReveal(null);
     setPhase("playing");
@@ -453,7 +465,6 @@ export default function Game() {
           streak={streak}
           correct={correctCount}
           bestStreak={bestStreakNow}
-          skipsLeft={skipsLeft}
           remainingMs={clockRemaining}
           timeLimitMs={clockLimit}
         />
@@ -517,12 +528,7 @@ export default function Game() {
             {imageError ? (
               <div className="rounded-2xl border border-danger/30 bg-danger-soft p-5">
                 <p className="font-semibold text-danger">The poster is missing.</p>
-                <p className="mt-1 text-sm text-muted">
-                  This round is a free pass — no skip token spent.
-                </p>
-                <button type="button" onClick={handleFreeSkip} className="btn-secondary btn-sm mt-4">
-                  Skip this round
-                </button>
+                <p className="mt-1 text-sm text-muted">Moving on to the next one…</p>
               </div>
             ) : phase === "playing" ? (
               <ChoiceAnswer
@@ -543,31 +549,6 @@ export default function Game() {
                   onNext={advance}
                 />
               )
-            )}
-
-            {phase === "playing" && !imageError && isReel && (
-              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-                <button
-                  type="button"
-                  onClick={handleSkip}
-                  disabled={skipsLeft <= 0}
-                  className="btn-ghost btn-sm"
-                >
-                  <SkipIcon className="h-3.5 w-3.5" />
-                  Burn a skip
-                  <span className="text-muted">({skipsLeft} left)</span>
-                </button>
-                <div className="flex items-center gap-1.5" aria-hidden>
-                  {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
-                    <span
-                      key={index}
-                      className={`h-1.5 w-5 rounded-full ${
-                        index < skipsLeft ? "bg-accent" : "bg-line"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
             )}
           </div>
         </div>

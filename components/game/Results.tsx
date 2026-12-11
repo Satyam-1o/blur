@@ -12,7 +12,6 @@ import {
   ArrowRightIcon,
   CheckIcon,
   FlameIcon,
-  SkipIcon,
   SparkIcon,
   TrophyIcon,
   UsersIcon,
@@ -95,19 +94,11 @@ export function Results({
               value={`${result.bestStreak}`}
               icon={<FlameIcon className="h-3.5 w-3.5" />}
             />
-            {isReel ? (
-              <Stat
-                label="Skips used"
-                value={`${result.skips}`}
-                icon={<SkipIcon className="h-3.5 w-3.5" />}
-              />
-            ) : (
-              <Stat
-                label="Accuracy"
-                value={`${accuracy}%`}
-                icon={<SparkIcon className="h-3.5 w-3.5" />}
-              />
-            )}
+            <Stat
+              label="Accuracy"
+              value={`${accuracy}%`}
+              icon={<SparkIcon className="h-3.5 w-3.5" />}
+            />
           </div>
         </div>
       </div>
@@ -159,7 +150,6 @@ export function Results({
             const movie = MOVIE_BY_ID.get(entry.movieId);
             if (!movie) return null;
             const correct = entry.status === "correct";
-            const skipped = entry.status === "skipped";
             return (
               <article
                 key={`${entry.movieId}-${index}`}
@@ -172,22 +162,16 @@ export function Results({
                     alt={`${movie.title} poster`}
                     loading="lazy"
                     className={`h-full w-full object-cover ${
-                      correct ? "" : skipped ? "opacity-70" : "opacity-80 grayscale-[30%]"
+                      correct ? "" : "opacity-80 grayscale-[30%]"
                     }`}
                   />
                   <span
                     className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full ${
-                      correct
-                        ? "bg-success text-on-success"
-                        : skipped
-                          ? "bg-muted text-bg"
-                          : "bg-danger text-on-danger"
+                      correct ? "bg-success text-on-success" : "bg-danger text-on-danger"
                     }`}
                   >
                     {correct ? (
                       <CheckIcon className="h-3.5 w-3.5" />
-                    ) : skipped ? (
-                      <SkipIcon className="h-3.5 w-3.5" />
                     ) : (
                       <XIcon className="h-3.5 w-3.5" />
                     )}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { GameMode, Movie, RoundStatus } from "@/lib/types";
-import { ArrowRightIcon, CheckIcon, ClockIcon, SkipIcon, XIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, CheckIcon, ClockIcon, XIcon } from "@/components/ui/Icons";
 
 interface RevealPanelProps {
   status: RoundStatus;
@@ -17,14 +17,12 @@ const TITLES: Record<RoundStatus, string> = {
   correct: "Correct",
   wrong: "Missed",
   timeout: "Time's up",
-  skipped: "Skipped",
 };
 
 const BADGES: Record<RoundStatus, string> = {
   correct: "badge-success",
   wrong: "badge-danger",
   timeout: "badge-danger",
-  skipped: "badge",
 };
 
 export function RevealPanel({
@@ -40,8 +38,6 @@ export function RevealPanel({
   const icon =
     status === "correct" ? (
       <CheckIcon className="h-3.5 w-3.5" />
-    ) : status === "skipped" ? (
-      <SkipIcon className="h-3.5 w-3.5" />
     ) : status === "timeout" ? (
       <ClockIcon className="h-3.5 w-3.5" />
     ) : (
@@ -78,9 +74,6 @@ export function RevealPanel({
             You picked “{guess}”
             {mode === "blitz" && <span className="text-muted"> · 4 seconds lost</span>}
           </div>
-        )}
-        {status === "skipped" && (
-          <div className="mt-1 text-sm text-muted">No points. The streak resets.</div>
         )}
         {status === "timeout" && (
           <div className="mt-1 text-sm text-muted">

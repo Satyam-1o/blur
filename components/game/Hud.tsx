@@ -1,7 +1,6 @@
 "use client";
 
-import { FlameIcon, SkipIcon, TrophyIcon } from "@/components/ui/Icons";
-import { TOTAL_SKIPS } from "@/lib/game";
+import { FlameIcon, TrophyIcon } from "@/components/ui/Icons";
 import type { GameMode } from "@/lib/types";
 
 interface HudProps {
@@ -12,7 +11,6 @@ interface HudProps {
   streak: number;
   correct: number;
   bestStreak: number;
-  skipsLeft: number;
   remainingMs: number;
   timeLimitMs: number;
 }
@@ -25,7 +23,6 @@ export function Hud({
   streak,
   correct,
   bestStreak,
-  skipsLeft,
   remainingMs,
   timeLimitMs,
 }: HudProps) {
@@ -78,33 +75,18 @@ export function Hud({
         </div>
 
         <div className="px-3 py-3">
-          {isReel ? (
+          {mode === "endless" ? (
             <>
               <div className="flex items-center gap-1 text-[11px] font-medium text-muted">
-                <SkipIcon className="h-3 w-3" />
-                Skips
+                <FlameIcon className="h-3 w-3" />
+                Best streak
               </div>
-              <div className="mt-2 flex gap-1.5">
-                {Array.from({ length: TOTAL_SKIPS }).map((_, index) => (
-                  <span
-                    key={index}
-                    className={`h-1.5 w-5 rounded-full ${
-                      index < skipsLeft ? "bg-accent" : "bg-line"
-                    }`}
-                    title={index < skipsLeft ? "Available" : "Used"}
-                  />
-                ))}
-              </div>
-            </>
-          ) : mode === "blitz" ? (
-            <>
-              <div className="text-[11px] font-medium text-muted">Correct</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums">{correct}</div>
+              <div className="mt-1 text-lg font-semibold tabular-nums">{bestStreak}</div>
             </>
           ) : (
             <>
-              <div className="text-[11px] font-medium text-muted">Best streak</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums">{bestStreak}</div>
+              <div className="text-[11px] font-medium text-muted">Correct</div>
+              <div className="mt-1 text-lg font-semibold tabular-nums">{correct}</div>
             </>
           )}
         </div>

@@ -107,8 +107,8 @@ export function Calendar() {
   }
 
   /**
-   * Replay a past day's reel. It runs with classic rules (3 skips, shrinking
-   * clock) and is recorded as a normal game, so it never touches today's
+   * Replay a past day's reel. It runs with classic rules (a shrinking clock)
+   * and is recorded as a normal game, so it never touches today's
    * daily score or streak.
    */
   function playReel(movies: Movie[]) {

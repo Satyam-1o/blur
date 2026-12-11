@@ -92,7 +92,6 @@ export function encodeResult(result: GameResult): string {
       sc: result.score,
       co: result.correct,
       bs: result.bestStreak,
-      sk: result.skips,
       pm: result.marks,
       ts: result.date,
     }),
@@ -114,7 +113,6 @@ export function decodeResult(code: string): GameResult | null {
     if (!isInt(data.sc, 0, 10_000_000)) return null;
     if (!isInt(data.co, 0, MAX_ROUNDS)) return null;
     if (!isInt(data.bs, 0, MAX_ROUNDS)) return null;
-    if (!isInt(data.sk, 0, MAX_ROUNDS)) return null;
     if (typeof data.pm !== "string" || !/^[CXS]*$/.test(data.pm)) return null;
     if (data.pm.length !== data.r) return null;
     const date = isInt(data.ts, 0, Number.MAX_SAFE_INTEGER) ? data.ts : Date.now();
@@ -127,7 +125,6 @@ export function decodeResult(code: string): GameResult | null {
       score: data.sc,
       correct: data.co,
       bestStreak: data.bs,
-      skips: data.sk,
       marks: data.pm,
       date,
     };

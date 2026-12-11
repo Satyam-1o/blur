@@ -91,11 +91,14 @@ export function Poster({
           }}
           className="h-full w-full select-none object-cover will-change-[filter,transform]"
           style={{
-            opacity: loaded ? 1 : 0,
             filter: `blur(${blur.toFixed(2)}px) saturate(${saturation.toFixed(2)}) brightness(${brightness.toFixed(2)})`,
             transform: `scale(${scale.toFixed(3)})`,
-            transition:
-              "opacity 320ms ease-out, filter 420ms ease-out, transform 420ms ease-out",
+            // A new poster should just be there, already blurred — animating
+            // the filter on mount made the blur visibly "pulse". Only the
+            // reveal sharpens, and it does so instantly while playing.
+            transition: revealed
+              ? "filter 420ms ease-out, transform 420ms ease-out"
+              : "none",
           }}
         />
       )}

@@ -25,7 +25,7 @@ export interface GameCode extends GameSettings {
   seed: number;
 }
 
-export type RoundStatus = "correct" | "wrong" | "timeout" | "skipped";
+export type RoundStatus = "correct" | "wrong" | "timeout";
 
 export interface RoundResult {
   movieId: number;
@@ -44,8 +44,7 @@ export interface GameResult {
   score: number;
   correct: number;
   bestStreak: number;
-  skips: number;
-  /** One character per round: C = correct, X = wrong/timeout, S = skipped. */
+  /** One character per round: C = correct, X = wrong/timeout. */
   marks: string;
   date: number;
 }

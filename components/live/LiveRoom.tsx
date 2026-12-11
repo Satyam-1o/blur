@@ -177,9 +177,6 @@ export default function LiveRoom() {
       onPick={(movie) => {
         void run({ action: "pick", roundIndex: state.roundIndex, selectedId: movie.id });
       }}
-      onSkip={() => {
-        void run({ action: "skip", roundIndex: state.roundIndex });
-      }}
     />
   );
 }

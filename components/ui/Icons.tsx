@@ -89,15 +89,6 @@ export function XIcon(props: IconProps) {
   );
 }
 
-export function SkipIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M5 5v14l9-7-9-7Z" fill="currentColor" stroke="none" />
-      <path d="M18 5v14" />
-    </svg>
-  );
-}
-
 export function FlameIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

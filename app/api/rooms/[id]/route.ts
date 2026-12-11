@@ -9,7 +9,6 @@ import {
   setReady,
   startGame,
   submitPick,
-  submitSkip,
 } from "@/lib/server/roomStore";
 
 interface RouteContextShape {
@@ -57,8 +56,6 @@ export async function POST(request: NextRequest, { params }: RouteContextShape) 
       return respond(
         submitPick(id, token, roundIndex, typeof body.selectedId === "number" ? body.selectedId : -1),
       );
-    case "skip":
-      return respond(submitSkip(id, token, roundIndex));
     case "rematch":
       return respond(rematch(id, token));
     case "leave": {
