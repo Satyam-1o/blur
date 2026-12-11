@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./globals.css";
+
+/** Self-hosted Umami — full URL configurable, id is public (not a secret). */
+const ANALYTICS_SRC =
+  process.env.NEXT_PUBLIC_ANALYTICS_SRC ?? "https://stats.satyyam.me/script.js";
+const ANALYTICS_ID =
+  process.env.NEXT_PUBLIC_ANALYTICS_ID ?? "27405605-0c3b-4882-96ef-5de62558a66f";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,6 +44,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh bg-bg text-fg antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
+        {/* Self-hosted Umami: cookieless page views. Tracks History-API
+            navigations, so client-side routes count too. */}
+        <Script
+          src={ANALYTICS_SRC}
+          data-website-id={ANALYTICS_ID}
+          strategy="afterInteractive"
+          defer
+        />
       </body>
     </html>
   );
