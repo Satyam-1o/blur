@@ -1,5 +1,7 @@
 import type { GameCode, GameMode, GameSettings, Movie } from "./types";
+import { DAILY_MOVIES, MOVIE_BY_ID } from "./movies";
 import { hashString, mulberry32, shuffle } from "./rng";
+import rawOverrides from "@/data/daily-overrides.json";
 
 export const TOTAL_SKIPS = 3;
 export const ROUND_BASE_MS = 22_000;
@@ -52,6 +54,11 @@ export const GAME_MODE_META: Record<
     label: "Endless",
     tagline: "Until time runs out",
     blurb: "Keep guessing until the shrinking clock catches you.",
+  },
+  daily: {
+    label: "Daily",
+    tagline: "New every day",
+    blurb: "Ten niche posters, one reel, refreshed daily.",
   },
 };
 
@@ -111,14 +118,67 @@ export function createGameCode(
   };
 }
 
-/** A shared daily set that is identical for everyone on the same date. */
-export function createDailyCode(pool: readonly Movie[]): GameCode {
-  const day = new Date().toISOString().slice(0, 10);
-  return createGameCode(
-    pool,
-    { rounds: 10, mode: "classic" },
-    hashString(`blind-reel:${day}`),
-  );
+export const DAILY_COUNT = 10;
+
+/** Stable rotation order for the niche daily pool (fixed, not per-day). */
+const DAILY_ORDER = shuffle(DAILY_MOVIES, mulberry32(hashString("blur.daily.order:v1")));
+
+type DailyOverrides = { overrides?: Record<string, number[]> };
+const OVERRIDES: Record<string, number[]> = (rawOverrides as DailyOverrides).overrides ?? {};
+
+/** Local calendar day (YYYY-MM-DD). The daily reel resets at local midnight. */
+export function dailyDateKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dayIndex(key: string): number {
+  return Math.floor(Date.parse(`${key}T00:00:00`) / 86_400_000);
+}
+
+/**
+ * The ten niche posters for a given date. Rotation walks a fixed order so
+ * consecutive days never overlap and a film repeats only after the whole
+ * pool has been used. A per-date override (data/daily-overrides.json) wins
+ * when present.
+ */
+export function dailyMoviesFor(key: string): Movie[] {
+  const override = OVERRIDES[key];
+  const picked: Movie[] = [];
+  if (override && override.length > 0) {
+    for (const id of override) {
+      const movie = MOVIE_BY_ID.get(id);
+      if (movie && !picked.some((existing) => existing.id === movie.id)) {
+        picked.push(movie);
+      }
+    }
+  }
+  // Pad a short override (or a missing one) with the rotation so every day
+  // still has a full ten-poster reel.
+  const start = (dayIndex(key) * DAILY_COUNT) % DAILY_ORDER.length;
+  for (let index = 0; index < DAILY_COUNT && picked.length < DAILY_COUNT; index++) {
+    const movie = DAILY_ORDER[(start + index) % DAILY_ORDER.length];
+    if (!picked.some((existing) => existing.id === movie.id)) picked.push(movie);
+  }
+  return picked.slice(0, DAILY_COUNT);
+}
+
+/**
+ * A shared daily reel: the same ten niche posters for everyone on the same
+ * calendar day. New set at local midnight, deterministic for that date.
+ */
+export function createDailyCode(): GameCode {
+  const day = dailyDateKey();
+  const picked = dailyMoviesFor(day);
+  return {
+    v: 1,
+    mode: "daily",
+    rounds: picked.length,
+    ids: picked.map((movie) => movie.id),
+    seed: hashString(`blind-reel:${day}`),
+  };
 }
 
 /** Build four deterministic options, biased towards the same genre and era. */

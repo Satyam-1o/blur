@@ -128,3 +128,14 @@ sudo systemctl restart blur
 
 `t4g.small` (~$12/mo) + 20 GB gp3 (~$1.6/mo) + Elastic IP (free while attached)
 + Route 53 hosted zone (~$0.50/mo) ≈ **$14–15/mo**.
+
+## Daily challenge
+
+- The daily reel draws from `data/daily-movies.json` (niche pool) and rotates
+  deterministically by local date, so everyone sees the same ten posters on the
+  same day and consecutive days never overlap.
+- To hand-pick a day, add `"YYYY-MM-DD": [tmdbId, ...]` under `"overrides"` in
+  `data/daily-overrides.json` and redeploy. The automatic rotation is the
+  default; overrides only replace the reel for the listed dates.
+- Daily scores are stored per browser (localStorage) and shown on the front
+  page (today's score, best daily, streak). They need no backend.

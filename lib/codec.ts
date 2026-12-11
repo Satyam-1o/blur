@@ -6,7 +6,9 @@ const MAX_ROUNDS = 250;
 
 function modeFrom(value: unknown): GameMode | null {
   if (value === undefined) return "classic";
-  if (value === "classic" || value === "blitz" || value === "endless") return value;
+  if (value === "classic" || value === "blitz" || value === "endless" || value === "daily") {
+    return value;
+  }
   return null;
 }
 

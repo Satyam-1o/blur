@@ -39,6 +39,7 @@ export function Results({
   onPlayAgain,
 }: ResultsProps) {
   const mode: GameMode = result.mode ?? "classic";
+  const isReel = mode === "classic" || mode === "daily";
   const accuracy = result.rounds
     ? Math.round((result.correct / result.rounds) * 100)
     : 0;
@@ -94,7 +95,7 @@ export function Results({
               value={`${result.bestStreak}`}
               icon={<FlameIcon className="h-3.5 w-3.5" />}
             />
-            {mode === "classic" ? (
+            {isReel ? (
               <Stat
                 label="Skips used"
                 value={`${result.skips}`}
@@ -254,7 +255,7 @@ export function Results({
       <div className="mt-8 flex items-center justify-between border-t border-line pt-4">
         <Brand asLink size="sm" />
         <span className="text-xs text-muted">
-          {result.rounds} {mode === "classic" ? "reels" : "posters"} · {result.correct} named
+          {result.rounds} {isReel ? "reels" : "posters"} · {result.correct} named
         </span>
       </div>
     </div>

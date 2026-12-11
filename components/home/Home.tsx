@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -19,9 +19,15 @@ import {
   UsersIcon,
 } from "@/components/ui/Icons";
 import { MOVIES } from "@/lib/movies";
-import { GAME_MODE_META, createDailyCode, createGameCode } from "@/lib/game";
+import {
+  GAME_MODE_META,
+  createDailyCode,
+  createGameCode,
+  dailyDateKey,
+  dailyMoviesFor,
+} from "@/lib/game";
 import { decodeGameCode, encodeGameCode, extractCode } from "@/lib/codec";
-import { saveName } from "@/lib/storage";
+import { dailyStreak, saveName } from "@/lib/storage";
 import { saveIdentity } from "@/lib/live/identity";
 import { useStore } from "@/lib/useStore";
 import { GAME_MODES, ROUND_OPTIONS, type GameCode, type GameMode } from "@/lib/types";
@@ -44,6 +50,29 @@ export default function Home() {
 
   const name = typedName ?? store.name;
 
+  // Today's daily reel — the hero of the page. The date must be resolved in
+  // an effect so the static prerender stays time-independent.
+  const [todayKey, setTodayKey] = useState<string | null>(null);
+  useEffect(() => {
+    setTodayKey(dailyDateKey());
+  }, []);
+
+  const todayMovies = todayKey ? dailyMoviesFor(todayKey) : [];
+  const todayEntry = todayKey ? store.daily[todayKey] : undefined;
+  const streak = todayKey ? dailyStreak(store.daily, todayKey) : 0;
+  const bestDaily = Object.values(store.daily).reduce(
+    (best, entry) => Math.max(best, entry.score),
+    0,
+  );
+
+  const todayLabel = todayKey
+    ? new Date(`${todayKey}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      })
+    : "";
+
   function persistName() {
     saveName(name);
   }
@@ -62,7 +91,7 @@ export default function Home() {
   }
 
   function startDaily() {
-    launch(createDailyCode(MOVIES));
+    launch(createDailyCode());
   }
 
   async function startLive() {
@@ -115,7 +144,7 @@ export default function Home() {
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 py-5">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5">
         <Brand />
         <div className="flex items-center gap-2">
           {store.best > 0 && (
@@ -144,221 +173,306 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-5 pb-20">
-        <section className="grid items-start gap-10 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-12">
-          <div className="animate-fade-in">
-            <p className="text-sm font-medium text-accent">Movie poster trivia</p>
-            <h1 className="mt-3 max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Name the film behind the blur.
-            </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-              Every round opens with a blurred poster. It stays blurred until
-              you answer — pick the right film from four choices before time
-              runs out.
-            </p>
-
-            <div className="card mt-8 p-5 sm:p-6">
-              <label htmlFor="player-name" className="block">
-                <span className="label">Playing as</span>
-                <input
-                  id="player-name"
-                  value={name}
-                  onChange={(event) => setTypedName(event.target.value)}
-                  onBlur={persistName}
-                  maxLength={24}
-                  placeholder="Your name"
-                  autoComplete="nickname"
-                  className="input mt-2"
-                />
-              </label>
-
-              <div className="mt-5">
-                <span className="label">Game mode</span>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  {GAME_MODES.map((option) => {
-                    const meta = GAME_MODE_META[option];
-                    const active = mode === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setMode(option)}
-                        aria-pressed={active}
-                        className={`rounded-xl border p-3 text-left transition-colors ${
-                          active
-                            ? "border-accent/50 bg-accent-soft"
-                            : "border-line bg-surface hover:bg-subtle"
-                        }`}
-                      >
-                        <span className="block text-sm font-semibold">{meta.label}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-muted">
-                          {meta.blurb}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {mode === "classic" ? (
-                <div className="mt-5">
-                  <span className="label">Reel length</span>
-                  <div className="mt-2 flex gap-1 rounded-xl bg-subtle p-1">
-                    {ROUND_OPTIONS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setRounds(option)}
-                        aria-pressed={rounds === option}
-                        className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                          rounds === option
-                            ? "bg-surface text-fg shadow-sm"
-                            : "text-muted hover:text-fg"
-                        }`}
-                      >
-                        {option} posters
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
-                  {mode === "blitz" ? (
-                    <BoltIcon className="h-4 w-4 shrink-0 text-accent" />
-                  ) : (
-                    <ClockIcon className="h-4 w-4 shrink-0 text-accent" />
-                  )}
-                  {mode === "blitz"
-                    ? "One 60-second clock. Wrong answers cost 4 seconds, so guess carefully but fast."
-                    : "The first poster gives you 18 seconds. Every next one is shorter. A timeout ends the run."}
-                </div>
-              )}
-
-              <div className="mt-5 flex flex-col gap-2.5">
-                <button type="button" onClick={startSolo} className="btn-primary w-full py-3">
-                  {mode === "classic" ? (
-                    <PlayIcon className="h-4 w-4" />
-                  ) : mode === "blitz" ? (
-                    <BoltIcon className="h-4 w-4" />
-                  ) : (
-                    <ClockIcon className="h-4 w-4" />
-                  )}
-                  {mode === "classic"
-                    ? "Start the reel"
-                    : mode === "blitz"
-                      ? "Start the blitz"
-                      : "Start the run"}
-                </button>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={startLive}
-                    disabled={creatingLive}
-                    title="Same poster, same clock, live head-to-head — always classic rules"
-                    className="btn-secondary"
-                  >
-                    <BoltIcon className="h-4 w-4" />
-                    {creatingLive ? "Opening…" : "Live match"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={startChallenge}
-                    title="Play first, then send your score link"
-                    className="btn-secondary"
-                  >
-                    <UsersIcon className="h-4 w-4" />
-                    Challenge a friend
-                  </button>
-                </div>
-                {mode !== "classic" && (
-                  <p className="text-xs text-muted">
-                    Live matches are always classic. Challenge links carry your mode.
-                  </p>
-                )}
-                {liveError && (
-                  <p className="text-sm text-danger" role="alert">
-                    {liveError}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onClick={startDaily} className="btn-ghost btn-sm">
+      <main className="mx-auto w-full max-w-6xl px-5 pb-20">
+        {/* ── Daily challenge hero ─────────────────────────────── */}
+        <section className="animate-fade-in mt-2">
+          <div className="card overflow-hidden border-accent/20">
+            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10 lg:p-10">
+              <div>
+                <p className="badge-accent">
                   <SparkIcon className="h-3.5 w-3.5" />
-                  Play today&apos;s 10
-                </button>
-                <p className="text-xs text-muted">
-                  Four choices ·{" "}
-                  {mode === "classic" ? `${rounds} posters` : GAME_MODE_META[mode].tagline}
+                  Daily challenge · {todayLabel}
                 </p>
-              </div>
+                <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+                  Ten niche posters. One blur. Today only.
+                </h1>
+                <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+                  A hand-picked reel of ten harder-to-name films, refreshed every
+                  day at midnight. Everyone plays the same set — see how your eye
+                  stacks up.
+                </p>
 
-              <div className="mt-5 border-t border-line pt-4">
-                <label
-                  htmlFor="join-code"
-                  className="label flex items-center gap-1.5"
-                >
-                  <LinkIcon className="h-3.5 w-3.5" />
-                  Got a challenge link or room code?
-                </label>
-                <div className="mt-2 flex gap-2">
-                  <input
-                    id="join-code"
-                    value={joinValue}
-                    onChange={(event) => {
-                      setJoinValue(event.target.value);
-                      setJoinError("");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") joinChallenge();
-                    }}
-                    placeholder="Paste it here"
-                    className="input"
-                  />
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <button
                     type="button"
-                    onClick={joinChallenge}
-                    className="btn-secondary shrink-0"
+                    onClick={startDaily}
+                    className="btn-primary py-3 sm:px-8"
                   >
-                    Open
+                    <PlayIcon className="h-4 w-4" />
+                    {todayEntry ? "Play again · beat today's score" : "Play today's 10"}
                   </button>
+                  {todayEntry && (
+                    <p className="text-sm font-medium text-accent">
+                      Today: {todayEntry.score.toLocaleString()} pts
+                      <span className="text-muted"> · {todayEntry.correct}/{todayEntry.total}</span>
+                    </p>
+                  )}
                 </div>
-                {joinError && (
-                  <p className="mt-2 text-sm text-danger" role="alert">
-                    {joinError}
-                  </p>
-                )}
+
+                <dl className="mt-6 grid max-w-md grid-cols-3 gap-3">
+                  <DailyStat
+                    label="Today"
+                    value={todayEntry ? todayEntry.score.toLocaleString() : "—"}
+                  />
+                  <DailyStat
+                    label="Best daily"
+                    value={bestDaily ? bestDaily.toLocaleString() : "—"}
+                  />
+                  <DailyStat
+                    label="Streak"
+                    value={`${streak} ${streak === 1 ? "day" : "days"}`}
+                    accent={streak > 0}
+                  />
+                </dl>
+              </div>
+
+              {/* Today's reel, teased blurred */}
+              <div>
+                <div className="grid grid-cols-5 gap-2">
+                  {todayMovies.map((movie, index) => (
+                    <button
+                      key={movie.id}
+                      type="button"
+                      onClick={startDaily}
+                      title={`Poster ${index + 1} of today's reel`}
+                      className="group relative aspect-[2/3] overflow-hidden rounded-lg bg-screen transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
+                    >
+                      <Poster
+                        posterPath={movie.poster_path}
+                        title={movie.title}
+                        progress={0}
+                        revealed={false}
+                      />
+                      <span className="absolute left-1 top-1 grid h-4 w-4 place-items-center rounded bg-surface/90 text-[10px] font-semibold text-fg backdrop-blur">
+                        {index + 1}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2.5 text-center text-xs text-muted">
+                  Today&apos;s ten — blurred until you play.
+                </p>
               </div>
             </div>
           </div>
+        </section>
 
-          <div className="lg:pt-10">
-            <div className="card overflow-hidden p-3">
-              <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-screen">
-                <Poster
-                  posterPath={HERO_MOVIE.poster_path}
-                  title={HERO_MOVIE.title}
-                  progress={0.06}
-                  revealed={peek}
-                  eager
-                />
-                <span className="badge absolute left-3 top-3 border-transparent bg-surface/90 text-fg backdrop-blur">
-                  Preview
-                </span>
+        {/* ── More ways to play ────────────────────────────────── */}
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              More ways to play
+            </h2>
+            <span className="text-xs text-muted">
+              Classic · Blitz · Endless · Live
+            </span>
+          </div>
+
+          <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="animate-fade-in">
+              <div className="card p-5 sm:p-6">
+                <label htmlFor="player-name" className="block">
+                  <span className="label">Playing as</span>
+                  <input
+                    id="player-name"
+                    value={name}
+                    onChange={(event) => setTypedName(event.target.value)}
+                    onBlur={persistName}
+                    maxLength={24}
+                    placeholder="Your name"
+                    autoComplete="nickname"
+                    className="input mt-2"
+                  />
+                </label>
+
+                <div className="mt-5">
+                  <span className="label">Game mode</span>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    {GAME_MODES.map((option) => {
+                      const meta = GAME_MODE_META[option];
+                      const active = mode === option;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => setMode(option)}
+                          aria-pressed={active}
+                          className={`rounded-xl border p-3 text-left transition-colors ${
+                            active
+                              ? "border-accent/50 bg-accent-soft"
+                              : "border-line bg-surface hover:bg-subtle"
+                          }`}
+                        >
+                          <span className="block text-sm font-semibold">{meta.label}</span>
+                          <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                            {meta.blurb}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {mode === "classic" ? (
+                  <div className="mt-5">
+                    <span className="label">Reel length</span>
+                    <div className="mt-2 flex gap-1 rounded-xl bg-subtle p-1">
+                      {ROUND_OPTIONS.map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => setRounds(option)}
+                          aria-pressed={rounds === option}
+                          className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                            rounds === option
+                              ? "bg-surface text-fg shadow-sm"
+                              : "text-muted hover:text-fg"
+                          }`}
+                        >
+                          {option} posters
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
+                    {mode === "blitz" ? (
+                      <BoltIcon className="h-4 w-4 shrink-0 text-accent" />
+                    ) : (
+                      <ClockIcon className="h-4 w-4 shrink-0 text-accent" />
+                    )}
+                    {mode === "blitz"
+                      ? "One 60-second clock. Wrong answers cost 4 seconds, so guess carefully but fast."
+                      : "The first poster gives you 18 seconds. Every next one is shorter. A timeout ends the run."}
+                  </div>
+                )}
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <button type="button" onClick={startSolo} className="btn-primary w-full py-3">
+                    {mode === "classic" ? (
+                      <PlayIcon className="h-4 w-4" />
+                    ) : mode === "blitz" ? (
+                      <BoltIcon className="h-4 w-4" />
+                    ) : (
+                      <ClockIcon className="h-4 w-4" />
+                    )}
+                    {mode === "classic"
+                      ? "Start the reel"
+                      : mode === "blitz"
+                        ? "Start the blitz"
+                        : "Start the run"}
+                  </button>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={startLive}
+                      disabled={creatingLive}
+                      title="Same poster, same clock, live head-to-head — always classic rules"
+                      className="btn-secondary"
+                    >
+                      <BoltIcon className="h-4 w-4" />
+                      {creatingLive ? "Opening…" : "Live match"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={startChallenge}
+                      title="Play first, then send your score link"
+                      className="btn-secondary"
+                    >
+                      <UsersIcon className="h-4 w-4" />
+                      Challenge a friend
+                    </button>
+                  </div>
+                  {mode !== "classic" && (
+                    <p className="text-xs text-muted">
+                      Live matches are always classic. Challenge links carry your mode.
+                    </p>
+                  )}
+                  {liveError && (
+                    <p className="text-sm text-danger" role="alert">
+                      {liveError}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-muted">
+                    Four choices ·{" "}
+                    {mode === "classic" ? `${rounds} posters` : GAME_MODE_META[mode].tagline}
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                    <SkipIcon className="h-3.5 w-3.5" />
+                    3 skips in classic
+                  </span>
+                </div>
+
+                <div className="mt-5 border-t border-line pt-4">
+                  <label
+                    htmlFor="join-code"
+                    className="label flex items-center gap-1.5"
+                  >
+                    <LinkIcon className="h-3.5 w-3.5" />
+                    Got a challenge link or room code?
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      id="join-code"
+                      value={joinValue}
+                      onChange={(event) => {
+                        setJoinValue(event.target.value);
+                        setJoinError("");
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") joinChallenge();
+                      }}
+                      placeholder="Paste it here"
+                      className="input"
+                    />
+                    <button
+                      type="button"
+                      onClick={joinChallenge}
+                      className="btn-secondary shrink-0"
+                    >
+                      Open
+                    </button>
+                  </div>
+                  {joinError && (
+                    <p className="mt-2 text-sm text-danger" role="alert">
+                      {joinError}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-3 px-1 pt-3">
-                <span className="text-sm text-muted">
-                  {peek ? HERO_MOVIE.year : "Can you name it?"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPeek((value) => !value)}
-                  className="btn-secondary btn-sm"
-                  aria-pressed={peek}
-                >
-                  <EyeIcon className="h-3.5 w-3.5" />
-                  {peek ? "Hide" : "Peek"}
-                </button>
+            </div>
+
+            <div className="lg:pt-10">
+              <div className="card overflow-hidden p-3">
+                <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-screen">
+                  <Poster
+                    posterPath={HERO_MOVIE.poster_path}
+                    title={HERO_MOVIE.title}
+                    progress={0.06}
+                    revealed={peek}
+                    eager
+                  />
+                  <span className="badge absolute left-3 top-3 border-transparent bg-surface/90 text-fg backdrop-blur">
+                    Preview
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 px-1 pt-3">
+                  <span className="text-sm text-muted">
+                    {peek ? HERO_MOVIE.year : "Can you name it?"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPeek((value) => !value)}
+                    className="btn-secondary btn-sm"
+                    aria-pressed={peek}
+                  >
+                    <EyeIcon className="h-3.5 w-3.5" />
+                    {peek ? "Hide" : "Peek"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -397,12 +511,31 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="mx-auto w-full max-w-5xl px-5 pb-8 text-center text-xs leading-relaxed text-muted">
+      <footer className="mx-auto w-full max-w-6xl px-5 pb-8 text-center text-xs leading-relaxed text-muted">
         <p className="mb-1">
           This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>
         <p>Poster artwork © their respective studios.</p>
       </footer>
+    </div>
+  );
+}
+
+function DailyStat({
+  label,
+  value,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="rounded-xl border border-line bg-subtle/60 px-3 py-2.5">
+      <dt className="text-[11px] font-medium text-muted">{label}</dt>
+      <dd className={`mt-0.5 text-lg font-semibold tabular-nums ${accent ? "text-accent" : ""}`}>
+        {value}
+      </dd>
     </div>
   );
 }

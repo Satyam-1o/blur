@@ -12,7 +12,8 @@ A fast, simple movie trivia game. Each round shows a blurred movie poster that s
 - **Three skips** in classic mode; each skip breaks your streak.
 - **A shrinking clock** — classic rounds drop from 22 seconds to 8, while endless keeps shrinking to a four-second floor.
 - **Speed-based scoring** plus round multipliers and streak bonuses.
-- **A daily 10** — the same poster set for everyone that day.
+- **A daily 10** — a fresh, hand-curated reel of ten niche posters, the same set for everyone that day. Rotates automatically through `data/daily-movies.json`; override any date with `data/daily-overrides.json`.
+- **Daily streak & best** — your daily scores are kept per day in the browser, with a streak shown on the front page.
 - **Light and dark themes** with a system-preference-aware toggle.
 - Local best score and a dedicated game history page (stored in your browser; no account needed).
 
@@ -40,4 +41,4 @@ Live matches use a small in-memory room store behind Route Handlers, with Server
 
 For a step-by-step production setup on a single EC2 instance with Caddy, see [`deploy/README.md`](deploy/README.md).
 
-The bundled movie pool in `data/movies.json` contains 250 films and TMDB poster paths. Poster artwork belongs to the respective studios. This product uses the TMDB API but is not endorsed or certified by TMDB.
+The bundled movie pool in `data/movies.json` contains 250 films and TMDB poster paths. The daily challenge draws from its own niche pool in `data/daily-movies.json` (about 85 harder-to-name films, each reused roughly every week); to hand-pick a specific day's reel, add it under `overrides` in `data/daily-overrides.json` as `"YYYY-MM-DD": [tmdbId, ...]`. Poster artwork belongs to the respective studios. This product uses the TMDB API but is not endorsed or certified by TMDB.

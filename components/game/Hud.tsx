@@ -36,7 +36,9 @@ export function Hud({
     classic: "Round",
     blitz: "Poster",
     endless: "Poster",
+    daily: "Round",
   };
+  const isReel = mode === "classic" || mode === "daily";
 
   return (
     <div className="card overflow-hidden">
@@ -45,7 +47,7 @@ export function Hud({
           <div className="text-[11px] font-medium text-muted">{labels[mode]}</div>
           <div className="mt-1 text-lg font-semibold tabular-nums">
             {round}
-            {mode === "classic" && (
+            {isReel && (
               <span className="text-sm font-normal text-muted">/{rounds}</span>
             )}
           </div>
@@ -76,7 +78,7 @@ export function Hud({
         </div>
 
         <div className="px-3 py-3">
-          {mode === "classic" ? (
+          {isReel ? (
             <>
               <div className="flex items-center gap-1 text-[11px] font-medium text-muted">
                 <SkipIcon className="h-3 w-3" />

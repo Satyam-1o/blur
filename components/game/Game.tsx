@@ -17,7 +17,9 @@ import {
   BLITZ_PENALTY_MS,
   TOTAL_SKIPS,
   buildChoices,
+  createDailyCode,
   createGameCode,
+  dailyDateKey,
   roundTimeMs,
   scoreBlitz,
   scoreGuess,
@@ -30,7 +32,7 @@ import {
   encodeResult,
   gameHash,
 } from "@/lib/codec";
-import { loadStore, recordGame } from "@/lib/storage";
+import { loadStore, recordDaily, recordGame } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
 import type { GameMode, GameResult, Movie, RoundResult, RoundStatus } from "@/lib/types";
 
@@ -54,6 +56,8 @@ export default function Game() {
   const mode: GameMode = game?.mode ?? "classic";
   const isBlitz = mode === "blitz";
   const isEndless = mode === "endless";
+  /** Classic and daily share the fixed-reel rules: 3 skips, shrinking clock. */
+  const isReel = mode === "classic" || mode === "daily";
 
   const movies = useMemo<Movie[]>(() => {
     if (!game) return [];
@@ -79,7 +83,7 @@ export default function Game() {
   const [results, setResults] = useState<RoundResult[]>([]);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [skipsLeft, setSkipsLeft] = useState(mode === "classic" ? TOTAL_SKIPS : 0);
+  const [skipsLeft, setSkipsLeft] = useState(isReel ? TOTAL_SKIPS : 0);
   const [timeBank, setTimeBank] = useState(BLITZ_MS);
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
   const [imageError, setImageError] = useState(false);
@@ -192,7 +196,7 @@ export default function Game() {
   }
 
   function handleSkip() {
-    if (mode !== "classic" || phase !== "playing" || skipsLeft <= 0) return;
+    if (!isReel || phase !== "playing" || skipsLeft <= 0) return;
     setSkipsLeft((value) => value - 1);
     resolveRound("skipped", remaining);
   }
@@ -233,6 +237,13 @@ export default function Game() {
         rounds: final.rounds,
         mode,
       });
+      if (mode === "daily") {
+        recordDaily(dailyDateKey(), {
+          score: final.score,
+          correct: final.correct,
+          total: final.rounds,
+        });
+      }
     }
 
     setResult(final);
@@ -308,7 +319,8 @@ export default function Game() {
 
   function playAgain() {
     if (!game) return;
-    const next = createGameCode(MOVIES, { rounds: game.rounds, mode });
+    // Daily replays the same today reel so you can beat your score.
+    const next = mode === "daily" ? createDailyCode() : createGameCode(MOVIES, { rounds: game.rounds, mode });
 
     resultsRef.current = [];
     scoreRef.current = 0;
@@ -322,7 +334,7 @@ export default function Game() {
     setResults([]);
     setScore(0);
     setStreak(0);
-    setSkipsLeft(mode === "classic" ? TOTAL_SKIPS : 0);
+    setSkipsLeft(isReel ? TOTAL_SKIPS : 0);
     setTimeBank(BLITZ_MS);
     setReveal(null);
     setPhase("playing");
@@ -470,7 +482,7 @@ export default function Game() {
                   </div>
                 )}
                 <span className="badge absolute left-2 top-2 border-transparent bg-surface/90 text-fg backdrop-blur">
-                  {mode === "classic" ? "Round" : "Poster"} {roundIndex + 1}
+                  {isReel ? "Round" : "Poster"} {roundIndex + 1}
                 </span>
               </div>
             </div>
@@ -533,7 +545,7 @@ export default function Game() {
               )
             )}
 
-            {phase === "playing" && !imageError && mode === "classic" && (
+            {phase === "playing" && !imageError && isReel && (
               <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <button
                   type="button"

@@ -9,7 +9,7 @@ export interface Movie {
   original_language: string;
 }
 
-export type GameMode = "classic" | "blitz" | "endless";
+export type GameMode = "classic" | "blitz" | "endless" | "daily";
 
 export interface GameSettings {
   rounds: number;
